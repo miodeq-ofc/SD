@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Exorigo UPOS – Formatki ekspertyz
 // @namespace    https://servicedeskv5.exorigo-upos.pl/expertise-templates
-// @version      1.3.2
+// @version      1.3.3
 // @description  Gotowe formatki formularza „Expertise for Repair Request”: zapisywanie i wklejanie pól oraz akcji (Assign Action), osobno dla każdego modelu urządzenia. Dane w pliku JSON synchronizowanym z GitHubem.
 // @match        https://servicedeskv5.exorigo-upos.pl/*
 // @run-at       document-idle
@@ -759,15 +759,18 @@
       '.eo-sync:empty{display:none;}',
       '.eo-sync-ok{color:#2c7a3f;background:#e7f5e9;border-color:#bfe0c6;}',
       '.eo-sync-warn{color:#b3541e;background:#fdf0e5;border-color:#f0d3b6;}',
-      '.eo-save{box-sizing:border-box!important;display:inline-block!important;float:none!important;position:static!important;',
+      '.eo-save-row{position:relative!important;}',
+      '.eo-save{box-sizing:border-box!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;',
+      'float:none!important;position:static!important;',
       'height:auto!important;width:auto!important;min-width:0!important;max-width:none!important;',
       'background:#2f4a63!important;background-image:none!important;background-position:0 0!important;',
       'border:1px solid #23394e!important;border-radius:5px!important;color:#fff!important;',
-      'padding:5px 16px!important;margin:0 10px 0 0!important;',
-      'font-family:inherit!important;font-size:13px!important;font-weight:600!important;line-height:1.2!important;',
+      'padding:0 18px!important;margin:0!important;white-space:nowrap!important;',
+      'font-family:inherit!important;font-size:13px!important;font-weight:600!important;line-height:1!important;',
       'text-align:center!important;text-indent:0!important;text-decoration:none!important;text-shadow:none!important;',
       'letter-spacing:normal!important;box-shadow:0 1px 3px rgba(16,35,58,.28)!important;',
       'cursor:pointer!important;vertical-align:middle!important;}',
+      '.eo-save-row .eo-save{position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;}',
       '.eo-save:hover{background:#3b5b78!important;background-image:none!important;}',
       '.eo-save:active{background:#24394d!important;box-shadow:none!important;}',
       '.eo-save:focus-visible{outline:2px solid #7fb2e0!important;outline-offset:2px!important;}',
@@ -850,10 +853,30 @@
     }
   }
 
+  /* Dopasowuje wysokość i krój do przycisku „Create”, żeby oba stały w jednej linii. */
+  function fitSaveButton(btn, create) {
+    if (!btn || !create) return;
+    const rect = create.getBoundingClientRect();
+    if (rect.height > 0) btn.style.setProperty('height', Math.round(rect.height) + 'px', 'important');
+    const cs = window.getComputedStyle(create);
+    if (cs.fontSize) btn.style.setProperty('font-size', cs.fontSize, 'important');
+    if (cs.fontFamily) btn.style.setProperty('font-family', cs.fontFamily, 'important');
+
+    /* Gdy „Create” jest pływający, wiersz nie ma wysokości – wymuszamy ją, żeby środek był poprawny. */
+    const row = btn.parentNode;
+    if (row && row.classList && row.classList.contains('eo-save-row') && rect.height > 0) {
+      row.style.setProperty('min-height', Math.round(rect.height) + 'px', 'important');
+    }
+  }
+
   function ensureSaveButton(form) {
-    if (form.querySelector('[data-eo="save"]')) return;
     const submitRow = form.querySelector('p.submit') || form;
     const create = submitRow.querySelector('input[type="submit"]');
+    if (submitRow.tagName === 'P') submitRow.classList.add('eo-save-row');
+
+    const existing = form.querySelector('[data-eo="save"]');
+    if (existing) { fitSaveButton(existing, create); return; }
+
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.textContent = 'Zapisz formatkę';
@@ -862,6 +885,7 @@
     btn.setAttribute('data-eo', 'save');
     if (create) submitRow.insertBefore(btn, create);
     else submitRow.appendChild(btn);
+    fitSaveButton(btn, create);
   }
 
   /* ------------------------------------------------------------------ *
