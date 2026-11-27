@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         Exorigo UPOS – Formatki ekspertyz
 // @namespace    https://servicedeskv5.exorigo-upos.pl/expertise-templates
-// @version      1.3.3
-// @description  Gotowe formatki formularza „Expertise for Repair Request”: zapisywanie i wklejanie pól oraz akcji (Assign Action), osobno dla każdego modelu urządzenia. Dane w pliku JSON synchronizowanym z GitHubem.
+// @version      1.3.4
+// @description  Formatki ekspertyz dla modelu urządzenia
 // @match        https://servicedeskv5.exorigo-upos.pl/*
 // @run-at       document-idle
 // @grant        GM_getValue
@@ -17,20 +17,12 @@
 (function () {
   'use strict';
 
-  /* ------------------------------------------------------------------ *
-   *  Konfiguracja
-   * ------------------------------------------------------------------ */
-
-  const MAX_TEMPLATES = 5;                                   // maks. formatek na urządzenie
-  const STORE_KEY = 'exorigo.expertise.templates.v1';        // klucz w magazynie (JSON)
-  const GH_KEY = 'exorigo.github.config.v1';                 // ustawienia synchronizacji z GitHubem
+  const MAX_TEMPLATES = 5;
+  const STORE_KEY = 'exorigo.expertise.templates.v1';
+  const GH_KEY = 'exorigo.github.config.v1';
   const GH_DEFAULT = { owner: 'miodeq-ofc', repo: 'SD', branch: 'main', path: 'exorigo-formatki.json', token: '' };
-  const SYNC_INTERVAL_MS = 10 * 60 * 1000;                   // auto-import z GitHuba co 10 minut
+  const SYNC_INTERVAL_MS = 10 * 60 * 1000;
   const PAGE = typeof unsafeWindow !== 'undefined' ? unsafeWindow : window;
-
-  /* ------------------------------------------------------------------ *
-   *  Magazyn JSON (GM_* → localStorage → pamięć)
-   * ------------------------------------------------------------------ */
 
   let memoryStore = null;
 
@@ -40,29 +32,23 @@
         const v = GM_getValue(key, null);
         if (v !== null && v !== undefined) return v;
       }
-    } catch (e) { /* ignoruj */ }
+    } catch (e) { }
     try {
       const v = window.localStorage.getItem(key);
       if (v !== null) return v;
-    } catch (e) { /* ignoruj */ }
+    } catch (e) { }
     return memoryStore;
   }
 
   function gmSet(key, value) {
     try {
       if (typeof GM_setValue === 'function') { GM_setValue(key, value); return; }
-    } catch (e) { /* ignoruj */ }
-    try { window.localStorage.setItem(key, value); return; } catch (e) { /* ignoruj */ }
+    } catch (e) { }
+    try { window.localStorage.setItem(key, value); return; } catch (e) { }
     memoryStore = value;
   }
 
-  /* ------------------------------------------------------------------ *
-   *  GitHub – konfiguracja i klient API
-   *  Wszystkie formatki leżą w repozytorium jako jeden plik JSON.
-   *  Każdy zapis (i każde usunięcie) formatki = commit tego pliku.
-   * ------------------------------------------------------------------ */
-
-  let ghSha = null;        // ostatnio znane sha pliku w repo (ochrona przed konfliktem)
+  let ghSha = null;
   let ghPulling = false;
 
   function loadGhConfig() {
@@ -94,7 +80,6 @@
     return !!(cfg && cfg.token && cfg.owner && cfg.repo && cfg.path);
   }
 
-  /* Żądanie HTTP: najpierw GM_xmlhttpRequest (omija CORS), potem fetch. */
   function httpJson(method, url, options) {
     const opts = options || {};
     return new Promise(function (resolve, reject) {
@@ -157,7 +142,6 @@
     return (res && res.text ? res.text.slice(0, 160) : '') || 'brak szczegółów';
   }
 
-  /* Odczyt pliku JSON z repo. Brak pliku (404) to nie błąd – po prostu null. */
   async function ghRead(cfg) {
     const res = await httpJson('GET', ghFileUrl(cfg, true), { headers: ghHeaders(cfg) });
     if (res.status === 404) return { db: null, sha: null };
@@ -172,7 +156,6 @@
     return { db: db, sha: data.sha || null };
   }
 
-  /* Zapis pliku JSON do repo (commit). Przy konflikcie sha – jedna ponowna próba. */
   async function ghWrite(db, message) {
     const cfg = loadGhConfig();
     if (!ghReady(cfg)) throw new Error('brak konfiguracji GitHub (repo/token)');
@@ -195,7 +178,7 @@
       }
       if ((res.status === 409 || res.status === 422) && attempt === 0) {
         const cur = await ghRead(cfg);
-        sha = cur.sha;   // plik zmienił się w międzyczasie – próbujemy jeszcze raz
+        sha = cur.sha;
         continue;
       }
       throw new Error('GitHub ' + res.status + ': ' + ghError(res));
@@ -203,7 +186,6 @@
     throw new Error('konflikt wersji pliku');
   }
 
-  /* Scalanie: dane z repo są ważniejsze, ale lokalne dodatki nie giną. */
   function mergeRemote(remote) {
     const local = loadDb();
     Object.keys(remote.devices).forEach(function (key) {
@@ -228,7 +210,6 @@
     node.title = text;
   }
 
-  /* Synchronizacja jest cicha: brak błędu = nic nie pokazujemy. */
   async function syncPush(modal, message) {
     const cfg = loadGhConfig();
     if (!ghReady(cfg)) return;
@@ -261,7 +242,6 @@
     }
   }
 
-  /* Mały komunikat na 2 sekundy – zamiast rozbudowanych statusów w pasku. */
   let toastTimer = null;
 
   function toast(text, tone) {
@@ -280,8 +260,6 @@
     toastTimer = setTimeout(function () { node.classList.remove('eo-toast-show'); }, 2000);
   }
 
-  /* Stabilna serializacja: posortowane klucze + stałe wcięcie.
-     Dzięki temu ten sam stan = ten sam plik JSON (zero przypadkowych zmian w git). */
   function sortDeep(value) {
     if (Array.isArray(value)) return value.map(sortDeep);
     if (value && typeof value === 'object') {
@@ -392,29 +370,19 @@
     return entry.templates.filter(function (t) { return same(t.name, name); })[0] || null;
   }
 
-  /* ------------------------------------------------------------------ *
-   *  Urządzenie z tytułu okna
-   *  "Expertise for Repair Request `VoCoVo VCV4310 - S/N: EB202503080792`"
-   *  → "VoCoVo VCV4310"
-   * ------------------------------------------------------------------ */
-
   function deviceFromTitle(raw) {
     const text = norm(raw);
     if (!text) return '';
     const quoted = text.match(/`([^`]+)`/);
     let name = quoted ? quoted[1] : text.replace(/^.*?Repair Request\s*/i, '');
     name = name
-      .replace(/\s*[–—-]\s*S\/?N\s*:.*$/i, '')  // „ - S/N: ...”
-      .replace(/\bS\/?N\s*:.*$/i, '')           // „S/N: ...” bez myślnika
+      .replace(/\s*[–—-]\s*S\/?N\s*:.*$/i, '')
+      .replace(/\bS\/?N\s*:.*$/i, '')
       .replace(/[`"]/g, '')
       .replace(/\s{2,}/g, ' ')
       .replace(/[\s–—-]+$/i, '');
     return norm(name);
   }
-
-  /* ------------------------------------------------------------------ *
-   *  Formularz – odczyt i wypełnianie
-   * ------------------------------------------------------------------ */
 
   function byName(form, name) {
     return form ? form.querySelector('[name="' + name + '"]') : null;
@@ -514,20 +482,16 @@
     if (accRow) accRow.style.display = showWarranty ? '' : 'none';
 
     if (typeof PAGE.calculateValues === 'function') {
-      try { PAGE.calculateValues(); } catch (e) { /* ignoruj */ }
+      try { PAGE.calculateValues(); } catch (e) { }
     }
   }
-
-  /* ------------------------------------------------------------------ *
-   *  Akcje (Assign Action)
-   * ------------------------------------------------------------------ */
 
   function collectDeep(root, selector, acc) {
     const out = acc || [];
     if (!root || !root.querySelectorAll) return out;
-    try { Array.prototype.push.apply(out, root.querySelectorAll(selector)); } catch (e) { /* ignoruj */ }
+    try { Array.prototype.push.apply(out, root.querySelectorAll(selector)); } catch (e) { }
     let templates = [];
-    try { templates = root.querySelectorAll('template'); } catch (e) { /* ignoruj */ }
+    try { templates = root.querySelectorAll('template'); } catch (e) { }
     for (let i = 0; i < templates.length; i++) {
       if (templates[i].content) collectDeep(templates[i].content, selector, out);
     }
@@ -564,7 +528,6 @@
       Turbo.renderStreamMessage(html);
       return true;
     }
-    // Awaryjnie: samodzielna obsługa <turbo-stream>
     const doc = new DOMParser().parseFromString(html, 'text/html');
     const streams = doc.querySelectorAll('turbo-stream');
     let did = false;
@@ -605,7 +568,6 @@
 
   function actionNameFromRow(tr, cell, actionLink) {
     if (cell) {
-      /* Nazwa siedzi w pierwszej komórce; usuwamy z niej linki/ikony akcji typu „usuń”. */
       const clone = cell.cloneNode(true);
       Array.prototype.slice.call(clone.querySelectorAll('a')).forEach(function (a) {
         const href = a.getAttribute('href') || '';
@@ -715,13 +677,6 @@
     }
     toast('Wklejono ' + template.name);
   }
-
-  /* ------------------------------------------------------------------ *
-   *  Wygląd – kolor formatki zależy od pól:
-   *    Warranty = Yes                       → błękitny
-   *    Warranty = No + Skip Acceptance = Yes → zielony
-   *    Warranty = No + Skip Acceptance = No  → czerwony
-   * ------------------------------------------------------------------ */
 
   function templateColor(fields) {
     const f = normalizeFields(fields);
@@ -839,7 +794,6 @@
     sync.setAttribute('data-eo', 'sync');
     bar.appendChild(sync);
 
-    /* Bez tokenu pokazujemy tylko pole tekstowe – Enter zapisuje go lokalnie. */
     if (!hasToken) {
       const token = document.createElement('input');
       token.type = 'password';
@@ -853,7 +807,6 @@
     }
   }
 
-  /* Dopasowuje wysokość i krój do przycisku „Create”, żeby oba stały w jednej linii. */
   function fitSaveButton(btn, create) {
     if (!btn || !create) return;
     const rect = create.getBoundingClientRect();
@@ -862,7 +815,6 @@
     if (cs.fontSize) btn.style.setProperty('font-size', cs.fontSize, 'important');
     if (cs.fontFamily) btn.style.setProperty('font-family', cs.fontFamily, 'important');
 
-    /* Gdy „Create” jest pływający, wiersz nie ma wysokości – wymuszamy ją, żeby środek był poprawny. */
     const row = btn.parentNode;
     if (row && row.classList && row.classList.contains('eo-save-row') && rect.height > 0) {
       row.style.setProperty('min-height', Math.round(rect.height) + 'px', 'important');
@@ -887,10 +839,6 @@
     else submitRow.appendChild(btn);
     fitSaveButton(btn, create);
   }
-
-  /* ------------------------------------------------------------------ *
-   *  Zapis / usuwanie / eksport / import
-   * ------------------------------------------------------------------ */
 
   function suggestName(templates) {
     for (let i = 1; i <= MAX_TEMPLATES; i++) {
@@ -969,10 +917,6 @@
     renderBar(modal, device, fresh ? sortTemplates(fresh.templates) : []);
   }
 
-  /* ------------------------------------------------------------------ *
-   *  Wpięcie w stronę
-   * ------------------------------------------------------------------ */
-
   function hookWarranty(form) {
     if (form.getAttribute('data-eo-warranty') === '1') return;
     form.setAttribute('data-eo-warranty', '1');
@@ -1005,7 +949,6 @@
     const entry = getDeviceEntry(loadDb(), device);
     renderBar(modal, device, entry ? sortTemplates(entry.templates) : []);
 
-    /* Przy otwarciu okna raz ściągamy aktualny stan z GitHuba. */
     if (!modal.hasAttribute('data-eo-pulled')) {
       modal.setAttribute('data-eo-pulled', '1');
       if (ghReady(loadGhConfig())) syncPull(modal);
@@ -1016,7 +959,6 @@
     injectStyles();
     scan();
 
-    /* W tle, przez cały czas otwartej strony: co 10 minut dociągamy formatki z GitHuba. */
     if (ghReady(loadGhConfig())) syncPull(document.getElementById('master_popup_content'));
     setInterval(function () {
       if (!ghReady(loadGhConfig())) return;
@@ -1035,7 +977,6 @@
     observer.observe(document.documentElement, { childList: true, subtree: true });
   }
 
-  /* Zdarzenia – delegowane, bo modal jest przebudowywany przez Turbo. */
   document.addEventListener('click', function (ev) {
     const target = ev.target && ev.target.closest ? ev.target.closest('[data-eo]') : null;
     if (!target) return;
@@ -1069,7 +1010,6 @@
     }
   }, true);
 
-  /* Token wpisany w pasku – zapisuje się Enterem albo po opuszczeniu pola. */
   document.addEventListener('change', function (ev) {
     const input = ev.target;
     if (!input || !input.matches || !input.matches('[data-eo="token"]')) return;
@@ -1101,7 +1041,7 @@
         scan();
       });
     }
-  } catch (e) { /* ignoruj */ }
+  } catch (e) { }
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', boot);
