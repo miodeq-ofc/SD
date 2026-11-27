@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Exorigo UPOS – Formatki ekspertyz
 // @namespace    https://servicedeskv5.exorigo-upos.pl/expertise-templates
-// @version      1.3.1
+// @version      1.3.2
 // @description  Gotowe formatki formularza „Expertise for Repair Request”: zapisywanie i wklejanie pól oraz akcji (Assign Action), osobno dla każdego modelu urządzenia. Dane w pliku JSON synchronizowanym z GitHubem.
 // @match        https://servicedeskv5.exorigo-upos.pl/*
 // @run-at       document-idle
@@ -876,23 +876,6 @@
     return 'Formatka';
   }
 
-  /* Eksport JSON-a dzieje się sam przy zapisie formatki – bez osobnego przycisku. */
-  function downloadJson() {
-    try {
-      const blob = new Blob([stableStringify(loadDb(), 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'exorigo-formatki.json';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
-    } catch (e) {
-      console.error('[formatki] eksport', e);
-    }
-  }
-
   function onSave(modal, form, device) {
     const db = loadDb();
     const key = deviceKey(device);
@@ -921,7 +904,6 @@
     }
 
     saveDb(db);
-    downloadJson();
     const fresh = getDeviceEntry(loadDb(), device);
     renderBar(modal, device, fresh ? sortTemplates(fresh.templates) : []);
     toast((index >= 0 ? 'Nadpisano ' : 'Zapisano ') + name);
