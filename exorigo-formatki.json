@@ -1,4 +1,27 @@
 {
-  "devices": {},
+  "devices": {
+    "vocovo vcv4310": {
+      "device": "VoCoVo VCV4310",
+      "templates": [
+        {
+          "actions": [],
+          "fields": {
+            "accepted": "",
+            "cause": "ttt",
+            "inExternalService": false,
+            "inExternalServiceText": "",
+            "mechanicalDamage": false,
+            "shipmentJustificationId": "2",
+            "shipmentJustificationLabel": "Justified dispatch",
+            "warranty": "",
+            "warrantyJustification": "",
+            "workTimeHours": "0",
+            "workTimeMinutes": "0"
+          },
+          "name": "test"
+        }
+      ]
+    }
+  },
   "version": 1
 }
