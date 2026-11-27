@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Exorigo UPOS – Formatki ekspertyz
 // @namespace    https://servicedeskv5.exorigo-upos.pl/expertise-templates
-// @version      1.3.0
+// @version      1.3.1
 // @description  Gotowe formatki formularza „Expertise for Repair Request”: zapisywanie i wklejanie pól oraz akcji (Assign Action), osobno dla każdego modelu urządzenia. Dane w pliku JSON synchronizowanym z GitHubem.
 // @match        https://servicedeskv5.exorigo-upos.pl/*
 // @run-at       document-idle
@@ -759,9 +759,18 @@
       '.eo-sync:empty{display:none;}',
       '.eo-sync-ok{color:#2c7a3f;background:#e7f5e9;border-color:#bfe0c6;}',
       '.eo-sync-warn{color:#b3541e;background:#fdf0e5;border-color:#f0d3b6;}',
-      '.eo-save{background:#eef4fb;border:1px solid #7f9ab8;color:#1b3450;border-radius:4px;padding:4px 14px;',
-      'font-family:inherit;font-size:13px;line-height:1.2;cursor:pointer;vertical-align:middle;margin-right:8px;}',
-      '.eo-save:hover{background:#e1ecf8;}',
+      '.eo-save{box-sizing:border-box!important;display:inline-block!important;float:none!important;position:static!important;',
+      'height:auto!important;width:auto!important;min-width:0!important;max-width:none!important;',
+      'background:#2f4a63!important;background-image:none!important;background-position:0 0!important;',
+      'border:1px solid #23394e!important;border-radius:5px!important;color:#fff!important;',
+      'padding:5px 16px!important;margin:0 10px 0 0!important;',
+      'font-family:inherit!important;font-size:13px!important;font-weight:600!important;line-height:1.2!important;',
+      'text-align:center!important;text-indent:0!important;text-decoration:none!important;text-shadow:none!important;',
+      'letter-spacing:normal!important;box-shadow:0 1px 3px rgba(16,35,58,.28)!important;',
+      'cursor:pointer!important;vertical-align:middle!important;}',
+      '.eo-save:hover{background:#3b5b78!important;background-image:none!important;}',
+      '.eo-save:active{background:#24394d!important;box-shadow:none!important;}',
+      '.eo-save:focus-visible{outline:2px solid #7fb2e0!important;outline-offset:2px!important;}',
       '.eo-toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:2147483001;',
       'background:#22384d;color:#fff;font-family:inherit;font-size:13px;line-height:1.3;padding:8px 18px;',
       'border-radius:18px;box-shadow:0 6px 20px rgba(16,35,58,.35);opacity:0;pointer-events:none;',
@@ -845,9 +854,9 @@
     if (form.querySelector('[data-eo="save"]')) return;
     const submitRow = form.querySelector('p.submit') || form;
     const create = submitRow.querySelector('input[type="submit"]');
-    const btn = document.createElement('input');
+    const btn = document.createElement('button');
     btn.type = 'button';
-    btn.value = 'Zapisz formatkę';
+    btn.textContent = 'Zapisz formatkę';
     btn.className = 'eo-save';
     btn.title = 'Zapisuje aktualnie wypełnione pola jako formatkę dla tego modelu urządzenia';
     btn.setAttribute('data-eo', 'save');
