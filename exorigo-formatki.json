@@ -1,27 +1,4 @@
 {
-  "devices": {
-    "vocovo vcv4310": {
-      "device": "VoCoVo VCV4310",
-      "templates": [
-        {
-          "actions": [],
-          "fields": {
-            "accepted": "",
-            "cause": "test",
-            "inExternalService": false,
-            "inExternalServiceText": "",
-            "mechanicalDamage": false,
-            "shipmentJustificationId": "3",
-            "shipmentJustificationLabel": "Repair possible onsite",
-            "warranty": "",
-            "warrantyJustification": "",
-            "workTimeHours": "0",
-            "workTimeMinutes": "0"
-          },
-          "name": "Formatka 1"
-        }
-      ]
-    }
-  },
+  "devices": {},
   "version": 1
 }
