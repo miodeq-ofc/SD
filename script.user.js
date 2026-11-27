@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Exorigo UPOS – Formatki ekspertyz
 // @namespace    https://servicedeskv5.exorigo-upos.pl/expertise-templates
-// @version      1.1.0
+// @version      1.3.0
 // @description  Gotowe formatki formularza „Expertise for Repair Request”: zapisywanie i wklejanie pól oraz akcji (Assign Action), osobno dla każdego modelu urządzenia. Dane w pliku JSON synchronizowanym z GitHubem.
 // @match        https://servicedeskv5.exorigo-upos.pl/*
 // @run-at       document-idle
@@ -25,6 +25,7 @@
   const STORE_KEY = 'exorigo.expertise.templates.v1';        // klucz w magazynie (JSON)
   const GH_KEY = 'exorigo.github.config.v1';                 // ustawienia synchronizacji z GitHubem
   const GH_DEFAULT = { owner: 'miodeq-ofc', repo: 'SD', branch: 'main', path: 'exorigo-formatki.json', token: '' };
+  const SYNC_INTERVAL_MS = 10 * 60 * 1000;                   // auto-import z GitHuba co 10 minut
   const PAGE = typeof unsafeWindow !== 'undefined' ? unsafeWindow : window;
 
   /* ------------------------------------------------------------------ *
@@ -227,16 +228,16 @@
     node.title = text;
   }
 
+  /* Synchronizacja jest cicha: brak błędu = nic nie pokazujemy. */
   async function syncPush(modal, message) {
     const cfg = loadGhConfig();
-    if (!ghReady(cfg)) { syncBadge(modal, 'GitHub: uzupełnij token', 'warn'); return; }
-    syncBadge(modal, 'GitHub: zapisuję…');
+    if (!ghReady(cfg)) return;
     try {
       await ghWrite(loadDb(), message);
-      syncBadge(modal, 'GitHub: zapisano ✓', 'ok');
+      syncBadge(modal, '');
     } catch (e) {
       console.error('[formatki] GitHub – błąd zapisu', e);
-      syncBadge(modal, 'GitHub: błąd – ' + (e && e.message ? e.message : e), 'warn');
+      syncBadge(modal, 'błąd GitHub', 'warn');
     }
   }
 
@@ -244,23 +245,39 @@
     const cfg = loadGhConfig();
     if (!ghReady(cfg) || ghPulling) return;
     ghPulling = true;
-    syncBadge(modal, 'GitHub: pobieram…');
     try {
       const cur = await ghRead(cfg);
       ghSha = cur.sha;
       if (cur.db) {
         mergeRemote(cur.db);
         scan();
-        syncBadge(document.getElementById('master_popup_content') || modal, 'GitHub: aktualne', 'ok');
-      } else {
-        syncBadge(modal, 'GitHub: plik powstanie przy zapisie', 'warn');
       }
+      syncBadge(document.getElementById('master_popup_content') || modal, '');
     } catch (e) {
       console.error('[formatki] GitHub – błąd odczytu', e);
-      syncBadge(modal, 'GitHub: błąd – ' + (e && e.message ? e.message : e), 'warn');
+      syncBadge(modal, 'błąd GitHub', 'warn');
     } finally {
       ghPulling = false;
     }
+  }
+
+  /* Mały komunikat na 2 sekundy – zamiast rozbudowanych statusów w pasku. */
+  let toastTimer = null;
+
+  function toast(text, tone) {
+    let node = document.getElementById('eo-toast');
+    if (!node) {
+      node = document.createElement('div');
+      node.id = 'eo-toast';
+      node.className = 'eo-toast';
+      (document.body || document.documentElement).appendChild(node);
+    }
+    node.textContent = text;
+    node.className = 'eo-toast' + (tone === 'warn' ? ' eo-toast-warn' : '');
+    void node.offsetWidth;
+    node.classList.add('eo-toast-show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { node.classList.remove('eo-toast-show'); }, 2000);
   }
 
   /* Stabilna serializacja: posortowane klucze + stałe wcięcie.
@@ -657,7 +674,7 @@
 
     const actions = Array.isArray(template.actions) ? template.actions : [];
     if (!actions.length) {
-      setStatus(modal, 'Wklejono pola: ' + template.name + ' (bez akcji)', 'ok');
+      toast('Wklejono ' + template.name);
       return;
     }
 
@@ -693,11 +710,10 @@
       }
     }
 
-    const parts = ['Wklejono pola: ' + template.name, 'akcje +' + added];
-    if (skipped) parts.push('pominięto ' + skipped + ' (już były)');
-    if (missing.length) parts.push('brak w katalogu: ' + missing.join(', '));
-    if (failed.length) parts.push('błąd: ' + failed.join(', '));
-    setStatus(modal, parts.join(' · '), (missing.length || failed.length) ? 'warn' : 'ok');
+    if (missing.length || failed.length) {
+      console.warn('[formatki] akcje – brak w katalogu:', missing, 'błąd:', failed);
+    }
+    toast('Wklejono ' + template.name);
   }
 
   /* ------------------------------------------------------------------ *
@@ -721,8 +737,6 @@
     style.textContent = [
       '.eo-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 12px;padding:8px 10px;',
       'background:#f5f8fc;border:1px solid #d8e2ec;border-radius:8px;font-size:13px;line-height:1.4;}',
-      '.eo-bar-label{font-weight:700;font-size:11px;letter-spacing:.05em;text-transform:uppercase;',
-      'color:#5a6b7d;margin-right:2px;}',
       '.eo-tpl-wrap{display:inline-flex;align-items:stretch;border-radius:16px;border:1px solid rgba(16,35,58,.18);',
       'background:#e8eef6;overflow:hidden;transition:filter .12s ease,box-shadow .12s ease;}',
       '.eo-tpl-wrap:hover{filter:brightness(.97);box-shadow:0 1px 3px rgba(16,35,58,.18);}',
@@ -737,53 +751,25 @@
       'font-size:14px;line-height:1;font-family:inherit;color:#63768a;cursor:pointer;}',
       '.eo-tpl-x:hover{background:rgba(176,43,43,.18);color:#8c1f1f;}',
       '.eo-empty{font-size:12px;color:#6a7c8e;font-style:italic;}',
-      '.eo-status{font-size:12px;color:#4a5b6d;}',
-      '.eo-status-ok{color:#2c7a3f;}',
-      '.eo-status-warn{color:#b3541e;}',
-      '.eo-sync{font-size:11px;color:#4a5b6d;background:#e9eff7;border:1px solid #d5e0ec;border-radius:10px;',
+      '.eo-token{margin-left:auto;width:190px;padding:3px 10px;border:1px solid #cfdae6;border-radius:12px;',
+      'background:#fff;color:#33475b;font-family:inherit;font-size:12px;}',
+      '.eo-token::placeholder{color:#93a3b4;}',
+      '.eo-sync{margin-left:auto;font-size:11px;color:#4a5b6d;background:#e9eff7;border:1px solid #d5e0ec;border-radius:10px;',
       'padding:1px 8px;max-width:330px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
       '.eo-sync:empty{display:none;}',
       '.eo-sync-ok{color:#2c7a3f;background:#e7f5e9;border-color:#bfe0c6;}',
       '.eo-sync-warn{color:#b3541e;background:#fdf0e5;border-color:#f0d3b6;}',
-      '.eo-gh{margin:0 0 12px;padding:10px 12px;background:#fbfdff;border:1px solid #d8e2ec;border-radius:8px;font-size:12px;}',
-      '.eo-gh[hidden]{display:none;}',
-      '.eo-gh-row{display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap;}',
-      '.eo-gh-row label{min-width:150px;color:#5a6b7d;}',
-      '.eo-gh-row input{flex:1 1 auto;max-width:320px;padding:3px 6px;border:1px solid #cfdae6;border-radius:4px;',
-      'font-family:inherit;font-size:12px;}',
-      '.eo-gh-title{font-weight:700;color:#12293f;font-size:13px;}',
-      '.eo-gh-hint{color:#6a7c8e;margin:2px 0 8px;max-width:620px;line-height:1.35;}',
-      '.eo-gh-btn{background:#fff;border:1px solid #cfdae6;border-radius:6px;padding:3px 10px;font-family:inherit;',
-      'font-size:12px;color:#33475b;cursor:pointer;}',
-      '.eo-gh-btn:hover{background:#eef4fa;}',
-      '.eo-gh-primary{background:#2767a8;border-color:#2767a8;color:#fff;}',
-      '.eo-gh-primary:hover{background:#1f568d;}',
-      '.eo-tools{margin-left:auto;display:flex;gap:5px;}',
-      '.eo-tool{background:#fff;border:1px solid #cfdae6;border-radius:6px;padding:2px 8px;font-size:11px;',
-      'color:#4a5b6d;cursor:pointer;}',
-      '.eo-tool:hover{background:#eef4fa;}',
-      '.eo-save{background:#eef4fb;border:1px dashed #7f9ab8;color:#1b3450;border-radius:4px;padding:4px 12px;',
-      'margin-right:8px;font-size:13px;cursor:pointer;vertical-align:middle;}',
-      '.eo-save:hover{background:#e1ecf8;}'
+      '.eo-save{background:#eef4fb;border:1px solid #7f9ab8;color:#1b3450;border-radius:4px;padding:4px 14px;',
+      'font-family:inherit;font-size:13px;line-height:1.2;cursor:pointer;vertical-align:middle;margin-right:8px;}',
+      '.eo-save:hover{background:#e1ecf8;}',
+      '.eo-toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:2147483001;',
+      'background:#22384d;color:#fff;font-family:inherit;font-size:13px;line-height:1.3;padding:8px 18px;',
+      'border-radius:18px;box-shadow:0 6px 20px rgba(16,35,58,.35);opacity:0;pointer-events:none;',
+      'transition:opacity .18s ease;}',
+      '.eo-toast-show{opacity:1;}',
+      '.eo-toast-warn{background:#8c2f1f;}'
     ].join('');
     (document.head || document.documentElement).appendChild(style);
-  }
-
-  function setStatus(modal, text, tone) {
-    const node = modal.querySelector('[data-eo="status"]');
-    if (!node) return;
-    node.textContent = text;
-    node.className = 'eo-status' + (tone ? ' eo-status-' + tone : '');
-  }
-
-  function toolButton(label, action, title) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'eo-tool';
-    b.textContent = label;
-    b.title = title;
-    b.setAttribute('data-eo', action);
-    return b;
   }
 
   function renderBar(modal, device, templates) {
@@ -791,7 +777,8 @@
     if (!body) return;
     let bar = modal.querySelector('[data-eo="bar"]');
 
-    const sig = JSON.stringify([device, templates.map(function (t) { return [t.name, templateColor(t.fields)]; })]);
+    const hasToken = ghReady(loadGhConfig());
+    const sig = JSON.stringify([device, hasToken, templates.map(function (t) { return [t.name, templateColor(t.fields)]; })]);
     if (bar && bar.getAttribute('data-sig') === sig) return;
 
     if (!bar) {
@@ -802,11 +789,6 @@
     }
     bar.setAttribute('data-sig', sig);
     bar.textContent = '';
-
-    const label = document.createElement('span');
-    label.className = 'eo-bar-label';
-    label.textContent = 'Formatki:';
-    bar.appendChild(label);
 
     templates.forEach(function (t) {
       const wrap = document.createElement('span');
@@ -840,122 +822,22 @@
       bar.appendChild(empty);
     }
 
-    const status = document.createElement('span');
-    status.className = 'eo-status';
-    status.setAttribute('data-eo', 'status');
-    bar.appendChild(status);
-
     const sync = document.createElement('span');
     sync.className = 'eo-sync';
     sync.setAttribute('data-eo', 'sync');
     bar.appendChild(sync);
 
-    const tools = document.createElement('span');
-    tools.className = 'eo-tools';
-    tools.appendChild(toolButton('GitHub', 'gh-open', 'Ustawienia synchronizacji z GitHubem (repo, token)'));
-    tools.appendChild(toolButton('Eksport JSON', 'export', 'Zapisz wszystkie formatki do pliku JSON'));
-    tools.appendChild(toolButton('Import JSON', 'import', 'Wczytaj formatki z pliku JSON'));
-    bar.appendChild(tools);
-
-    const file = document.createElement('input');
-    file.type = 'file';
-    file.accept = '.json,application/json';
-    file.style.display = 'none';
-    file.setAttribute('data-eo', 'import-file');
-    bar.appendChild(file);
-  }
-
-  /* ------------------------------------------------------------------ *
-   *  Panel ustawień GitHub
-   * ------------------------------------------------------------------ */
-
-  function ghPanelStatus(panel, text, tone) {
-    const node = panel && panel.querySelector('[data-eo="gh-status"]');
-    if (!node) return;
-    node.textContent = text;
-    node.className = 'eo-status' + (tone ? ' eo-status-' + tone : '');
-  }
-
-  function readGhPanel(panel) {
-    const repoRaw = norm((panel.querySelector('[data-gh="repo"]') || {}).value).replace(/\.git$/i, '');
-    const branch = norm((panel.querySelector('[data-gh="branch"]') || {}).value) || 'main';
-    const filePath = norm((panel.querySelector('[data-gh="path"]') || {}).value) || 'exorigo-formatki.json';
-    const token = String((panel.querySelector('[data-gh="token"]') || {}).value || '').trim();
-    const m = repoRaw.match(/^([^\/\s]+)\/([^\/\s]+)$/);
-    if (!m) { ghPanelStatus(panel, 'Repo w formacie właściciel/nazwa', 'warn'); return null; }
-    if (!token) { ghPanelStatus(panel, 'Podaj token GitHub', 'warn'); return null; }
-    return { owner: m[1], repo: m[2], branch: branch, path: filePath, token: token };
-  }
-
-  function openGhPanel(modal) {
-    if (!modal) return;
-    let panel = modal.querySelector('[data-eo="gh-panel"]');
-    if (!panel) {
-      panel = document.createElement('div');
-      panel.className = 'eo-gh';
-      panel.setAttribute('data-eo', 'gh-panel');
-      panel.innerHTML = [
-        '<div class="eo-gh-row"><span class="eo-gh-title">GitHub – gdzie zapisywać formatki</span></div>',
-        '<div class="eo-gh-row"><label>Repo (właściciel/nazwa)</label>',
-        '<input data-gh="repo" type="text" spellcheck="false" placeholder="miodeq-ofc/SD"></div>',
-        '<div class="eo-gh-row"><label>Gałąź</label>',
-        '<input data-gh="branch" type="text" spellcheck="false" placeholder="main"></div>',
-        '<div class="eo-gh-row"><label>Plik JSON w repo</label>',
-        '<input data-gh="path" type="text" spellcheck="false" placeholder="exorigo-formatki.json"></div>',
-        '<div class="eo-gh-row"><label>Token GitHub</label>',
-        '<input data-gh="token" type="password" spellcheck="false" autocomplete="off"></div>',
-        '<div class="eo-gh-hint">Token (fine-grained PAT, uprawnienie „Contents: Read and write” tylko do tego repo) trzyma się lokalnie w Tampermonkey – nie trafia do repo ani do kodu strony. Każde kliknięcie „Zapisz formatkę” i każde usunięcie robi commit pliku JSON.</div>',
-        '<div class="eo-gh-row eo-gh-actions">',
-        '<button type="button" class="eo-gh-btn eo-gh-primary" data-eo="gh-save">Zapisz ustawienia</button>',
-        '<button type="button" class="eo-gh-btn" data-eo="gh-test">Test połączenia</button>',
-        '<button type="button" class="eo-gh-btn" data-eo="gh-close">Zamknij</button>',
-        '<span class="eo-status" data-eo="gh-status"></span>',
-        '</div>'
-      ].join('');
-      (modal.querySelector('.modal-body') || modal).appendChild(panel);
-    }
-
-    const cfg = loadGhConfig();
-    panel.querySelector('[data-gh="repo"]').value = cfg.owner && cfg.repo ? cfg.owner + '/' + cfg.repo : '';
-    panel.querySelector('[data-gh="branch"]').value = cfg.branch || 'main';
-    panel.querySelector('[data-gh="path"]').value = cfg.path || 'exorigo-formatki.json';
-    panel.querySelector('[data-gh="token"]').value = cfg.token || '';
-    panel.hidden = false;
-    ghPanelStatus(panel, ghReady(cfg) ? 'Skonfigurowane' : 'Uzupełnij dane i kliknij „Zapisz ustawienia”', ghReady(cfg) ? 'ok' : '');
-  }
-
-  async function ghTest(modal, panel) {
-    const cfg = readGhPanel(panel);
-    if (!cfg) return;
-    ghPanelStatus(panel, 'Sprawdzam…');
-    try {
-      const cur = await ghRead(cfg);
-      ghSha = cur.sha;
-      ghPanelStatus(panel, cur.db
-        ? 'OK – plik w repo znaleziony (' + Object.keys(cur.db.devices).length + ' urządzeń)'
-        : 'OK – pliku jeszcze nie ma, powstanie przy pierwszym zapisie', 'ok');
-    } catch (e) {
-      ghPanelStatus(panel, 'Błąd: ' + (e && e.message ? e.message : e), 'warn');
-    }
-  }
-
-  async function ghConnect(modal, panel) {
-    const cfg = readGhPanel(panel);
-    if (!cfg) return;
-    saveGhConfig(cfg);
-    ghSha = null;
-    ghPanelStatus(panel, 'Łączę i zapisuję…');
-    try {
-      const cur = await ghRead(cfg);
-      ghSha = cur.sha;
-      if (cur.db) mergeRemote(cur.db);
-      await ghWrite(loadDb(), 'Formatki: konfiguracja synchronizacji');
-      ghPanelStatus(panel, 'Gotowe – formatki są w repo', 'ok');
-      scan();
-      syncBadge(document.getElementById('master_popup_content') || modal, 'GitHub: zapisano ✓', 'ok');
-    } catch (e) {
-      console.error('[formatki] GitHub – błąd konfiguracji', e);
-      ghPanelStatus(panel, 'Błąd: ' + (e && e.message ? e.message : e), 'warn');
+    /* Bez tokenu pokazujemy tylko pole tekstowe – Enter zapisuje go lokalnie. */
+    if (!hasToken) {
+      const token = document.createElement('input');
+      token.type = 'password';
+      token.className = 'eo-token';
+      token.placeholder = 'uzupełnij token';
+      token.title = 'Wklej token GitHub (Contents: Read and write) i zatwierdź Enterem – zostaje lokalnie w Tampermonkey';
+      token.setAttribute('data-eo', 'token');
+      token.setAttribute('autocomplete', 'off');
+      token.setAttribute('spellcheck', 'false');
+      bar.appendChild(token);
     }
   }
 
@@ -983,6 +865,23 @@
       if (!templates.some(function (t) { return same(t.name, candidate); })) return candidate;
     }
     return 'Formatka';
+  }
+
+  /* Eksport JSON-a dzieje się sam przy zapisie formatki – bez osobnego przycisku. */
+  function downloadJson() {
+    try {
+      const blob = new Blob([stableStringify(loadDb(), 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'exorigo-formatki.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+    } catch (e) {
+      console.error('[formatki] eksport', e);
+    }
   }
 
   function onSave(modal, form, device) {
@@ -1013,9 +912,10 @@
     }
 
     saveDb(db);
+    downloadJson();
     const fresh = getDeviceEntry(loadDb(), device);
     renderBar(modal, device, fresh ? sortTemplates(fresh.templates) : []);
-    setStatus(modal, (index >= 0 ? 'Nadpisano: ' : 'Zapisano: ') + name, 'ok');
+    toast((index >= 0 ? 'Nadpisano ' : 'Zapisano ') + name);
     syncPush(modal, 'Formatki: ' + (index >= 0 ? 'nadpisano' : 'dodano') + ' „' + name + '” (' + device + ')');
   }
 
@@ -1032,76 +932,26 @@
     saveDb(db);
 
     renderBar(modal, device, sortTemplates(entry.templates));
-    setStatus(modal, 'Usunięto: ' + name, 'ok');
+    toast('Usunięto ' + name);
     syncPush(modal, 'Formatki: usunięto „' + name + '” (' + device + ')');
   }
 
   async function onApply(modal, form, device, requestId, name, btn) {
     const template = getTemplate(device, name);
-    if (!template) { setStatus(modal, 'Nie znaleziono formatki: ' + name, 'warn'); return; }
+    if (!template) { toast('Nie ma formatki: ' + name, 'warn'); return; }
 
     const oldText = btn ? btn.textContent : '';
     if (btn) { btn.disabled = true; btn.textContent = 'wklejam…'; }
-    setStatus(modal, 'Wklejam: ' + name + '…');
     try {
       await applyTemplate(modal, form, requestId, template);
     } catch (e) {
       console.error('[formatki] błąd wklejania', e);
-      setStatus(modal, 'Błąd wklejania: ' + (e && e.message ? e.message : e), 'warn');
+      toast('Błąd wklejania', 'warn');
     } finally {
       if (btn) { btn.disabled = false; btn.textContent = oldText; }
     }
     const fresh = getDeviceEntry(loadDb(), device);
     renderBar(modal, device, fresh ? sortTemplates(fresh.templates) : []);
-  }
-
-  function onExport() {
-    const text = stableStringify(loadDb(), 2);
-    const blob = new Blob([text], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'exorigo-formatki.json';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
-  }
-
-  function onImport(modal, file) {
-    const reader = new FileReader();
-    reader.onload = function () {
-      try {
-        const incoming = normalizeDb(JSON.parse(String(reader.result || '{}')));
-        const db = loadDb();
-        let count = 0;
-        Object.keys(incoming.devices).forEach(function (key) {
-          const src = incoming.devices[key];
-          const dst = db.devices[key] || (db.devices[key] = { device: src.device, templates: [] });
-          dst.device = src.device || dst.device;
-          src.templates.forEach(function (t) {
-            const index = dst.templates.findIndex(function (x) { return same(x.name, t.name); });
-            if (index >= 0) dst.templates[index] = t;
-            else dst.templates.push(t);
-            count++;
-          });
-          if (dst.templates.length > MAX_TEMPLATES) {
-            dst.templates = sortTemplates(dst.templates).slice(0, MAX_TEMPLATES);
-          }
-        });
-        saveDb(db);
-        const modal2 = document.getElementById('master_popup_content');
-        scan();
-        if (modal2) {
-          setStatus(modal2, 'Zaimportowano formatek: ' + count, 'ok');
-          syncPush(modal2, 'Formatki: import JSON');
-        }
-      } catch (e) {
-        console.error('[formatki] import nieudany', e);
-        window.alert('Nie udało się wczytać pliku JSON: ' + (e && e.message ? e.message : e));
-      }
-    };
-    reader.readAsText(file);
   }
 
   /* ------------------------------------------------------------------ *
@@ -1151,6 +1001,13 @@
     injectStyles();
     scan();
 
+    /* W tle, przez cały czas otwartej strony: co 10 minut dociągamy formatki z GitHuba. */
+    if (ghReady(loadGhConfig())) syncPull(document.getElementById('master_popup_content'));
+    setInterval(function () {
+      if (!ghReady(loadGhConfig())) return;
+      syncPull(document.getElementById('master_popup_content'));
+    }, SYNC_INTERVAL_MS);
+
     let queued = false;
     const observer = new MutationObserver(function () {
       if (queued) return;
@@ -1169,21 +1026,7 @@
     if (!target) return;
     const kind = target.getAttribute('data-eo');
 
-    /* Ustawienia GitHub – działają niezależnie od formularza. */
-    if (kind === 'gh-open' || kind === 'gh-save' || kind === 'gh-test' || kind === 'gh-close') {
-      ev.preventDefault();
-      const ghModal = target.closest('#master_popup_content') || document.getElementById('master_popup_content');
-      if (!ghModal) return;
-      const panel = ghModal.querySelector('[data-eo="gh-panel"]');
-      if (kind === 'gh-open') { openGhPanel(ghModal); return; }
-      if (kind === 'gh-close') { if (panel) panel.hidden = true; return; }
-      if (!panel) return;
-      if (kind === 'gh-save') ghConnect(ghModal, panel);
-      else ghTest(ghModal, panel);
-      return;
-    }
-
-    if (kind !== 'save' && kind !== 'apply' && kind !== 'delete' && kind !== 'export' && kind !== 'import') return;
+    if (kind !== 'save' && kind !== 'apply' && kind !== 'delete') return;
 
     const modal = target.closest('#master_popup_content');
     if (!modal) return;
@@ -1209,33 +1052,38 @@
       onDelete(modal, device, target.getAttribute('data-tpl') || '');
       return;
     }
-    if (kind === 'export') {
-      ev.preventDefault();
-      onExport();
-      return;
-    }
-    if (kind === 'import') {
-      ev.preventDefault();
-      const input = modal.querySelector('[data-eo="import-file"]');
-      if (input) input.click();
-    }
   }, true);
 
+  /* Token wpisany w pasku – zapisuje się Enterem albo po opuszczeniu pola. */
   document.addEventListener('change', function (ev) {
     const input = ev.target;
-    if (!input || !input.matches || !input.matches('[data-eo="import-file"]')) return;
-    const modal = input.closest('#master_popup_content');
-    const file = input.files && input.files[0];
-    if (modal && file) onImport(modal, file);
+    if (!input || !input.matches || !input.matches('[data-eo="token"]')) return;
+    const token = String(input.value || '').trim();
+    if (!token) return;
+    const cfg = loadGhConfig();
+    cfg.token = token;
+    saveGhConfig(cfg);
+    ghSha = null;
     input.value = '';
+    scan();
+    syncPull(document.getElementById('master_popup_content'));
+  }, true);
+
+  document.addEventListener('keydown', function (ev) {
+    const input = ev.target;
+    if (ev.key !== 'Enter' || !input || !input.matches || !input.matches('[data-eo="token"]')) return;
+    ev.preventDefault();
+    input.blur();
   }, true);
 
   try {
     if (typeof GM_registerMenuCommand === 'function') {
-      GM_registerMenuCommand('Formatki ekspertyz – ustawienia GitHub', function () {
-        const modal = document.getElementById('master_popup_content');
-        if (modal) openGhPanel(modal);
-        else window.alert('Otwórz najpierw okno „Expertise for Repair Request”, potem ustawienia GitHub.');
+      GM_registerMenuCommand('Formatki ekspertyz – usuń token GitHub', function () {
+        const cfg = loadGhConfig();
+        cfg.token = '';
+        saveGhConfig(cfg);
+        ghSha = null;
+        scan();
       });
     }
   } catch (e) { /* ignoruj */ }
