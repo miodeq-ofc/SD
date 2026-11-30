@@ -1,44 +1,5 @@
 {
   "devices": {
-    "ads anker fliptop": {
-      "device": "ADS ANKER Fliptop",
-      "templates": [
-        {
-          "actions": [
-            {
-              "id": "61",
-              "name": "Testy kontrolne"
-            },
-            {
-              "id": "50",
-              "name": "Naprawa"
-            },
-            {
-              "id": "47",
-              "name": "Czyszczenie i konserwacja"
-            },
-            {
-              "id": "45",
-              "name": "Diagnostyka"
-            }
-          ],
-          "fields": {
-            "accepted": "true",
-            "cause": "Naprawa kasetki. testy, naklejono naklejkę, sprawna",
-            "inExternalService": false,
-            "inExternalServiceText": "",
-            "mechanicalDamage": false,
-            "shipmentJustificationId": "2",
-            "shipmentJustificationLabel": "Justified dispatch",
-            "warranty": "false",
-            "warrantyJustification": "-",
-            "workTimeHours": "0",
-            "workTimeMinutes": "0"
-          },
-          "name": "Naprawa + naklejka"
-        }
-      ]
-    },
     "ads anker podstawa kasetki": {
       "device": "ADS ANKER Podstawa kasetki",
       "templates": [
