@@ -345,6 +345,45 @@
           "name": "Wymiana aku"
         }
       ]
+    },
+    "axiomtek dsp501-i5-sit": {
+      "device": "AXIOMTEK DSP501-i5-SIT",
+      "templates": [
+        {
+          "actions": [
+            {
+              "id": "61",
+              "name": "Testy kontrolne"
+            },
+            {
+              "id": "50",
+              "name": "Naprawa"
+            },
+            {
+              "id": "47",
+              "name": "Czyszczenie i konserwacja"
+            },
+            {
+              "id": "45",
+              "name": "Diagnostyka"
+            }
+          ],
+          "fields": {
+            "accepted": "true",
+            "cause": "Wgrano czysty system , nie wymaga hasła do BIOS. testy , sprawny",
+            "inExternalService": false,
+            "inExternalServiceText": "",
+            "mechanicalDamage": false,
+            "shipmentJustificationId": "2",
+            "shipmentJustificationLabel": "Justified dispatch",
+            "warranty": "false",
+            "warrantyJustification": "-",
+            "workTimeHours": "0",
+            "workTimeMinutes": "0"
+          },
+          "name": "Wgrano system, sprawny"
+        }
+      ]
     }
   },
   "version": 1
