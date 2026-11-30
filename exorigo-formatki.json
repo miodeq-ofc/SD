@@ -24,6 +24,40 @@
           ],
           "fields": {
             "accepted": "true",
+            "cause": "Naprawa kasetki. testy, sprawna",
+            "inExternalService": false,
+            "inExternalServiceText": "",
+            "mechanicalDamage": false,
+            "shipmentJustificationId": "2",
+            "shipmentJustificationLabel": "Justified dispatch",
+            "warranty": "false",
+            "warrantyJustification": "-",
+            "workTimeHours": "0",
+            "workTimeMinutes": "0"
+          },
+          "name": "Naprawa"
+        },
+        {
+          "actions": [
+            {
+              "id": "61",
+              "name": "Testy kontrolne"
+            },
+            {
+              "id": "50",
+              "name": "Naprawa"
+            },
+            {
+              "id": "47",
+              "name": "Czyszczenie i konserwacja"
+            },
+            {
+              "id": "45",
+              "name": "Diagnostyka"
+            }
+          ],
+          "fields": {
+            "accepted": "true",
             "cause": "Naprawa kasetki. testy, naklejono naklejkę, sprawna",
             "inExternalService": false,
             "inExternalServiceText": "",
