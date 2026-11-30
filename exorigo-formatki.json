@@ -36,6 +36,23 @@
             "workTimeMinutes": "0"
           },
           "name": "Naprawa + naklejka"
+        },
+        {
+          "actions": [],
+          "fields": {
+            "accepted": "true",
+            "cause": "Uszkodzona obudowa kasetki, naprawa niemożliwa, utylizacja",
+            "inExternalService": false,
+            "inExternalServiceText": "",
+            "mechanicalDamage": true,
+            "shipmentJustificationId": "2",
+            "shipmentJustificationLabel": "Justified dispatch",
+            "warranty": "false",
+            "warrantyJustification": "-",
+            "workTimeHours": "0",
+            "workTimeMinutes": "0"
+          },
+          "name": "uszkodzona - utyl"
         }
       ]
     },
