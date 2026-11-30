@@ -1,5 +1,44 @@
 {
   "devices": {
+    "4pos ucb-213 purehub": {
+      "device": "4POS UCB-213 PureHUB",
+      "templates": [
+        {
+          "actions": [
+            {
+              "id": "61",
+              "name": "Testy kontrolne"
+            },
+            {
+              "id": "50",
+              "name": "Naprawa"
+            },
+            {
+              "id": "47",
+              "name": "Czyszczenie i konserwacja"
+            },
+            {
+              "id": "45",
+              "name": "Diagnostyka"
+            }
+          ],
+          "fields": {
+            "accepted": "true",
+            "cause": "sprawna, brak usterek, testy portów,",
+            "inExternalService": false,
+            "inExternalServiceText": "",
+            "mechanicalDamage": false,
+            "shipmentJustificationId": "1",
+            "shipmentJustificationLabel": "No fault found",
+            "warranty": "false",
+            "warrantyJustification": "-",
+            "workTimeHours": "0",
+            "workTimeMinutes": "0"
+          },
+          "name": "sprawny"
+        }
+      ]
+    },
     "ads anker fliptop": {
       "device": "ADS ANKER Fliptop",
       "templates": [
