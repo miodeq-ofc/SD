@@ -99,6 +99,45 @@
         }
       ]
     },
+    "ads anker fliptop metalowa": {
+      "device": "ADS ANKER Fliptop Metalowa",
+      "templates": [
+        {
+          "actions": [
+            {
+              "id": "61",
+              "name": "Testy kontrolne"
+            },
+            {
+              "id": "50",
+              "name": "Naprawa"
+            },
+            {
+              "id": "47",
+              "name": "Czyszczenie i konserwacja"
+            },
+            {
+              "id": "45",
+              "name": "Diagnostyka"
+            }
+          ],
+          "fields": {
+            "accepted": "true",
+            "cause": "Brak podstawy, sprawna, testy, czyszczenie",
+            "inExternalService": false,
+            "inExternalServiceText": "",
+            "mechanicalDamage": false,
+            "shipmentJustificationId": "2",
+            "shipmentJustificationLabel": "Justified dispatch",
+            "warranty": "false",
+            "warrantyJustification": "-",
+            "workTimeHours": "0",
+            "workTimeMinutes": "0"
+          },
+          "name": "Sprawna, brak podstawy"
+        }
+      ]
+    },
     "ads anker podstawa kasetki": {
       "device": "ADS ANKER Podstawa kasetki",
       "templates": [
