@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Exorigo UPOS – Formatki ekspertyz
 // @namespace    https://servicedeskv5.exorigo-upos.pl/expertise-templates
-// @version      1.3.4
+// @version      1.4.0
 // @description  Formatki ekspertyz dla modelu urządzenia
 // @match        https://servicedeskv5.exorigo-upos.pl/*
 // @run-at       document-idle
@@ -311,6 +311,191 @@
     };
   }
 
+  const SKIP_CONTROL = /^(submit|button|reset|image|file|hidden)$/;
+  const SKIP_CONTROL_NAME = /authenticity_token|_method|csrf|^utf8$/i;
+
+  function controlNodes(form) {
+    if (!form || !form.querySelectorAll) return [];
+    return Array.prototype.filter.call(form.querySelectorAll('input, select, textarea'), function (node) {
+      if (!node) return false;
+      if (node.closest && node.closest('.eo-bar, [data-eo]')) return false;
+      const tag = node.tagName;
+      const type = (node.getAttribute('type') || '').toLowerCase();
+      if (tag === 'INPUT' && SKIP_CONTROL.test(type)) return false;
+      if (SKIP_CONTROL_NAME.test(node.getAttribute('name') || '')) return false;
+      return true;
+    });
+  }
+
+  function controlKey(node) {
+    const name = node.getAttribute('name') || '';
+    const tag = node.tagName;
+    const type = (node.getAttribute('type') || '').toLowerCase();
+    if (tag === 'INPUT' && (type === 'checkbox' || type === 'radio')) return 'c:' + name + '=' + str(node.value);
+    if (name) return 'n:' + name;
+    if (node.id) return 'i:' + node.id;
+    return '';
+  }
+
+  function labelText(node) {
+    if (!node) return '';
+    if (node.id) {
+      try {
+        const lab = document.querySelector('label[for="' + String(node.id).replace(/"/g, '\\"') + '"]');
+        if (lab) return norm(lab.textContent);
+      } catch (e) { }
+    }
+    const wrap = node.closest ? node.closest('label') : null;
+    if (wrap) return norm(wrap.textContent);
+    const parent = node.parentNode;
+    return parent && parent.textContent ? norm(parent.textContent) : '';
+  }
+
+  function controlMap(form) {
+    const map = {};
+    controlNodes(form).forEach(function (node) {
+      const key = controlKey(node);
+      if (!key) return;
+      if (!map[key]) map[key] = [];
+      map[key].push(node);
+    });
+    return map;
+  }
+
+  function readControl(node) {
+    const tag = node.tagName;
+    const type = (node.getAttribute('type') || '').toLowerCase();
+    if (tag === 'SELECT') {
+      if (node.multiple) {
+        const vals = Array.prototype.filter.call(node.options, function (o) { return o.selected; })
+          .map(function (o) { return str(o.value); });
+        return vals.length ? { k: 's', m: vals } : null;
+      }
+      const opt = node.options[node.selectedIndex];
+      return { k: 's', v: str(node.value), t: opt ? norm(opt.textContent) : '' };
+    }
+    if (tag === 'INPUT' && (type === 'checkbox' || type === 'radio')) {
+      return { k: 'c', c: !!node.checked, g: node.getAttribute('name') || '', t: labelText(node) };
+    }
+    const value = str(node.value);
+    return value ? { k: 't', v: value } : null;
+  }
+
+  function captureControls(form) {
+    const map = controlMap(form);
+    const out = {};
+    Object.keys(map).forEach(function (key) {
+      const spec = readControl(map[key][0]);
+      if (spec) out[key] = spec;
+    });
+    return out;
+  }
+
+  function normalizeControls(raw) {
+    const out = {};
+    if (!raw || typeof raw !== 'object') return out;
+    Object.keys(raw).forEach(function (key) {
+      const src = raw[key];
+      if (!src || typeof src !== 'object') return;
+      const kind = str(src.k);
+      if (kind === 'c') out[key] = { k: 'c', c: !!src.c, g: str(src.g), t: str(src.t) };
+      else if (kind === 's') {
+        const spec = { k: 's' };
+        if (Array.isArray(src.m)) spec.m = src.m.map(str);
+        else { spec.v = str(src.v); spec.t = str(src.t); }
+        out[key] = spec;
+      } else if (kind === 't') out[key] = { k: 't', v: str(src.v) };
+    });
+    return out;
+  }
+
+  function findGroupNode(form, spec) {
+    if (!spec || !spec.g) return null;
+    const nodes = controlNodes(form).filter(function (n) { return (n.getAttribute('name') || '') === spec.g; });
+    if (!nodes.length || !spec.t) return null;
+    return nodes.filter(function (n) { return same(labelText(n), spec.t); })[0] || null;
+  }
+
+  function writeControl(nodes, spec) {
+    if (!nodes || !nodes.length || !spec) return false;
+    const node = nodes[0];
+    const tag = node.tagName;
+    let changed = false;
+    if (spec.k === 'c') {
+      nodes.forEach(function (n) {
+        const want = !!spec.c;
+        if (n.checked !== want) { n.checked = want; fire(n, ['input', 'change']); changed = true; }
+      });
+      return changed;
+    }
+    if (spec.k === 's' && tag === 'SELECT') {
+      if (node.multiple) {
+        const want = (Array.isArray(spec.m) ? spec.m : []).map(str);
+        Array.prototype.forEach.call(node.options, function (o) {
+          const should = want.indexOf(str(o.value)) >= 0;
+          if (o.selected !== should) { o.selected = should; changed = true; }
+        });
+        if (changed) fire(node, ['input', 'change']);
+        return changed;
+      }
+      let chosen = null;
+      if (str(spec.v)) {
+        chosen = Array.prototype.filter.call(node.options, function (o) { return str(o.value) === str(spec.v); })[0] || null;
+      }
+      if (!chosen && spec.t) {
+        chosen = Array.prototype.filter.call(node.options, function (o) { return same(o.textContent, spec.t); })[0] || null;
+      }
+      if (!chosen) return false;
+      if (node.value !== chosen.value) { node.value = chosen.value; fire(node, ['input', 'change']); changed = true; }
+      return changed;
+    }
+    if (spec.k === 't' && tag !== 'SELECT') {
+      const value = str(spec.v);
+      if (node.value !== value) { node.value = value; fire(node, ['input', 'change']); changed = true; }
+      return changed;
+    }
+    return false;
+  }
+
+  let pendingRestore = null;
+
+  function resolveControlNodes(form, map, key, spec) {
+    const nodes = map[key];
+    if (nodes && nodes.length) return nodes;
+    const single = findGroupNode(form, spec);
+    return single ? [single] : null;
+  }
+
+  function restoreControls(form, controls) {
+    if (!form || !controls) { pendingRestore = null; return; }
+    const map = controlMap(form);
+    const remaining = {};
+    Object.keys(controls).forEach(function (key) {
+      const spec = controls[key];
+      const nodes = resolveControlNodes(form, map, key, spec);
+      if (!nodes) { remaining[key] = spec; return; }
+      writeControl(nodes, spec);
+    });
+    pendingRestore = Object.keys(remaining).length ? { controls: remaining, until: Date.now() + 6000 } : null;
+  }
+
+  function retryPendingRestore() {
+    if (!pendingRestore) return;
+    if (Date.now() > pendingRestore.until) { pendingRestore = null; return; }
+    const modal = document.getElementById('master_popup_content');
+    const form = modal && modal.querySelector('form[action*="repair_request_expertises?id="]');
+    if (!form) return;
+    const map = controlMap(form);
+    const remaining = {};
+    Object.keys(pendingRestore.controls).forEach(function (key) {
+      const spec = pendingRestore.controls[key];
+      const nodes = resolveControlNodes(form, map, key, spec);
+      if (!nodes) { remaining[key] = spec; return; }
+      writeControl(nodes, spec);
+    });
+    pendingRestore = Object.keys(remaining).length ? { controls: remaining, until: pendingRestore.until } : null;
+  }
+
   function normalizeDb(raw) {
     const db = emptyDb();
     if (!raw || typeof raw !== 'object' || !raw.devices || typeof raw.devices !== 'object') return db;
@@ -324,6 +509,7 @@
           return {
             name: norm(t.name),
             fields: normalizeFields(t.fields),
+            controls: normalizeControls(t.controls),
             actions: Array.isArray(t.actions) ? t.actions
               .filter(function (a) { return a && norm(a.name); })
               .map(function (a) { return { id: a.id == null || a.id === '' ? null : String(a.id), name: norm(a.name) }; })
@@ -633,6 +819,7 @@
   async function applyTemplate(modal, form, requestId, template) {
     const fields = normalizeFields(template.fields);
     writeFormValues(form, fields);
+    restoreControls(form, template.controls);
 
     const actions = Array.isArray(template.actions) ? template.actions : [];
     if (!actions.length) {
@@ -859,6 +1046,7 @@
       setText(form, 'document[warranty_justification]', '-');
     }
     const actions = readAssignedActions(null);
+    const controls = captureControls(form);
 
     const name = norm(window.prompt('Nazwa formatki dla „' + device + '”:', suggestName(entry.templates)));
     if (!name) return;
@@ -866,13 +1054,13 @@
     const index = entry.templates.findIndex(function (t) { return same(t.name, name); });
     if (index >= 0) {
       if (!window.confirm('Formatka „' + name + '” już istnieje. Nadpisać?')) return;
-      entry.templates[index] = { name: name, fields: fields, actions: actions };
+      entry.templates[index] = { name: name, fields: fields, controls: controls, actions: actions };
     } else {
       if (entry.templates.length >= MAX_TEMPLATES) {
         window.alert('Limit: ' + MAX_TEMPLATES + ' formatek na urządzenie „' + device + '”.\nUsuń którąś (× przy formatce) i spróbuj ponownie.');
         return;
       }
-      entry.templates.push({ name: name, fields: fields, actions: actions });
+      entry.templates.push({ name: name, fields: fields, controls: controls, actions: actions });
     }
 
     saveDb(db);
@@ -948,6 +1136,7 @@
 
     const entry = getDeviceEntry(loadDb(), device);
     renderBar(modal, device, entry ? sortTemplates(entry.templates) : []);
+    retryPendingRestore();
 
     if (!modal.hasAttribute('data-eo-pulled')) {
       modal.setAttribute('data-eo-pulled', '1');
