@@ -1,4 +1,36 @@
 {
-  "devices": {},
+  "devices": {
+    "ads anker podstawa kasetki": {
+      "device": "ADS ANKER Podstawa kasetki",
+      "templates": [
+        {
+          "actions": [
+            {
+              "id": "51",
+              "name": "Utylizacja"
+            },
+            {
+              "id": "45",
+              "name": "Diagnostyka"
+            }
+          ],
+          "fields": {
+            "accepted": "true",
+            "cause": "Uszkodzony zamek otwierający kasetkę, naprawa niemożliwa, utylizacja",
+            "inExternalService": false,
+            "inExternalServiceText": "",
+            "mechanicalDamage": false,
+            "shipmentJustificationId": "2",
+            "shipmentJustificationLabel": "Justified dispatch",
+            "warranty": "false",
+            "warrantyJustification": "-",
+            "workTimeHours": "0",
+            "workTimeMinutes": "0"
+          },
+          "name": "Uszkodzony zamek otwierający"
+        }
+      ]
+    }
+  },
   "version": 1
 }
