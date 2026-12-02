@@ -504,6 +504,94 @@
         }
       ]
     },
+    "honeywell dolphin 6110 homebase": {
+      "device": "Honeywell Dolphin 6110 Homebase",
+      "templates": [
+        {
+          "actions": [
+            {
+              "id": "51",
+              "name": "Utylizacja"
+            },
+            {
+              "id": "45",
+              "name": "Diagnostyka"
+            }
+          ],
+          "controls": {
+            "c:document[attached_actions_attributes][45][_destroy]=1": {
+              "c": false,
+              "g": "document[attached_actions_attributes][45][_destroy]",
+              "k": "c",
+              "t": ""
+            },
+            "c:document[attached_actions_attributes][51][_destroy]=1": {
+              "c": false,
+              "g": "document[attached_actions_attributes][51][_destroy]",
+              "k": "c",
+              "t": ""
+            },
+            "c:document[in_external_service]=1": {
+              "c": false,
+              "g": "document[in_external_service]",
+              "k": "c",
+              "t": "In External Service:"
+            },
+            "c:document[mechanical_damage]=1": {
+              "c": false,
+              "g": "document[mechanical_damage]",
+              "k": "c",
+              "t": ""
+            },
+            "n:document[accepted]": {
+              "k": "s",
+              "t": "Yes",
+              "v": "true"
+            },
+            "n:document[cause]": {
+              "k": "t",
+              "v": "Uszkodzone styki, brak możliwości naprawy"
+            },
+            "n:document[shipment_justification_id]": {
+              "k": "s",
+              "t": "Justified dispatch",
+              "v": "2"
+            },
+            "n:document[warranty]": {
+              "k": "s",
+              "t": "No",
+              "v": "false"
+            },
+            "n:document[warranty_justification]": {
+              "k": "t",
+              "v": "-"
+            },
+            "n:document[work_time_hours]": {
+              "k": "t",
+              "v": "0"
+            },
+            "n:document[work_time_minutes]": {
+              "k": "t",
+              "v": "0"
+            }
+          },
+          "fields": {
+            "accepted": "true",
+            "cause": "Uszkodzone styki, brak możliwości naprawy",
+            "inExternalService": false,
+            "inExternalServiceText": "",
+            "mechanicalDamage": false,
+            "shipmentJustificationId": "2",
+            "shipmentJustificationLabel": "Justified dispatch",
+            "warranty": "false",
+            "warrantyJustification": "-",
+            "workTimeHours": "0",
+            "workTimeMinutes": "0"
+          },
+          "name": "utyl"
+        }
+      ]
+    },
     "honeywell scanpal 5100": {
       "device": "Honeywell ScanPal 5100",
       "templates": [
