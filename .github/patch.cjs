@@ -110,7 +110,7 @@ replaceFunction('applyTurboStream', `function applyTurboStream(html) {
     return did;
   }`);
 
-replaceFunction('applyTemplate', `async function applyTemplate(modal, form, requestId, template) {
+replaceFunction('applyTemplate', `function applyTemplate(modal, form, requestId, template) {
     const fields = normalizeFields(template.fields);
     writeFormValues(form, fields);
     restoreControls(form, template.controls);
@@ -176,6 +176,8 @@ if (src.indexOf('catalogFrom(doc)') < 0) throw new Error('brak patcha katalogu a
 if (src.indexOf("action === 'update'") < 0) throw new Error('brak patcha turbo-stream');
 if (src.indexOf('nie dodano: ') < 0) throw new Error('brak patcha raportowania akcji');
 if (src.indexOf('1.4.1') < 0) throw new Error('brak nowej wersji');
+if (src.indexOf('async async ') >= 0) throw new Error('podwojny async w pliku');
+if (src.indexOf('async function applyTemplate(') < 0) throw new Error('applyTemplate nie jest async');
 
 fs.writeFileSync(PATH, src);
 ['.github/patch.cjs', '.github/workflows/patch-formatki.yml'].forEach(function (p) {
