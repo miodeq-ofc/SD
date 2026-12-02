@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Exorigo UPOS – Formatki ekspertyz
 // @namespace    https://servicedeskv5.exorigo-upos.pl/expertise-templates
-// @version      1.4.1
+// @version      1.4.2
 // @description  Formatki ekspertyz dla modelu urządzenia
 // @match        https://servicedeskv5.exorigo-upos.pl/*
 // @run-at       document-idle
@@ -685,20 +685,44 @@
   }
 
   async function fetchActionCatalog(requestId) {
+    function digitsOnly(value) {
+      const text = String(value || '').trim();
+      if (!text) return '';
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        if (ch < '0' || ch > '9') return '';
+      }
+      return text;
+    }
+
+    function idFromText(value) {
+      const text = String(value || '');
+      const marker = 'action_id=';
+      let from = 0;
+      while (from < text.length) {
+        const at = text.indexOf(marker, from);
+        if (at < 0) break;
+        let i = at + marker.length;
+        let digits = '';
+        while (i < text.length && text[i] >= '0' && text[i] <= '9') {
+          digits += text[i];
+          i++;
+        }
+        if (digits) return digits;
+        from = at + marker.length;
+      }
+      return '';
+    }
+
     function actionIdFromNode(node) {
       const attrs = ['href', 'onclick', 'data-url', 'data-href', 'data-action-id', 'data-id'];
       for (let i = 0; i < attrs.length; i++) {
         const raw = node.getAttribute(attrs[i]);
         if (!raw) continue;
-        const hit = String(raw).match(/assign_action?([^"'s>]*)/);
-        if (hit) {
-          const idMatch = hit[1].match(/(?:^|&)action_id=(d+)/);
-          if (idMatch) return idMatch[1];
-        }
-        if (attrs[i] === 'data-action-id' || attrs[i] === 'data-id') {
-          const plain = String(raw).trim();
-          if (/^d+$/.test(plain)) return plain;
-        }
+        const fromUrl = idFromText(raw);
+        if (fromUrl) return fromUrl;
+        const plain = digitsOnly(raw);
+        if (plain) return plain;
       }
       return null;
     }
@@ -720,7 +744,7 @@
     const url = '/repair_request_documents/assign_action_popup?repair_request_id=' + encodeURIComponent(requestId);
     const res = await fetch(url, {
       credentials: 'same-origin',
-      headers: { 'Accept': 'text/vnd.turbo-stream.html, text/html, application/xhtml+xml' }
+      headers: { Accept: 'text/vnd.turbo-stream.html, text/html, application/xhtml+xml' }
     });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const html = await res.text();
