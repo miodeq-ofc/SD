@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Exorigo UPOS – Formatki ekspertyz
 // @namespace    https://servicedeskv5.exorigo-upos.pl/expertise-templates
-// @version      1.4.4
+// @version      1.4.5
 // @description  Formatki ekspertyz dla modelu urządzenia
 // @match        https://servicedeskv5.exorigo-upos.pl/*
 // @run-at       document-idle
@@ -927,19 +927,72 @@
     }
 
     function closePopup(root) {
-      if (!root || !document.body || !document.body.contains(root)) return false;
+    function shown(el) {
+      if (!el || !el.getClientRects) return false;
+      if (el.getClientRects().length === 0) return false;
+      const style = window.getComputedStyle(el);
+      return style.display !== 'none' && style.visibility !== 'hidden';
+    }
+
+    function chooserBox() {
+      const nodes = document.querySelectorAll('div, section, form, aside, header');
+      for (let i = 0; i < nodes.length; i++) {
+        const el = nodes[i];
+        const text = String(el.textContent || '');
+        if (text.indexOf('Choose Action') < 0) continue;
+        if (!shown(el)) continue;
+        if (el.querySelector('form[action*="repair_request_expertises"]')) continue;
+        let top = el;
+        while (top.parentElement && top.parentElement !== document.body) {
+          const parent = top.parentElement;
+          if (String(parent.textContent || '').indexOf('Choose Action') < 0) break;
+          if (parent.querySelector('form[action*="repair_request_expertises"]')) break;
+          top = parent;
+        }
+        if (top === document.body) continue;
+        return top;
+      }
+      return null;
+    }
+
+    function hideChooser() {
+      const box = chooserBox();
+      const backs = document.querySelectorAll('.modal-backdrop');
+      for (let i = 0; i < backs.length; i++) {
+        const back = backs[i];
+        if (back.parentElement) back.parentElement.removeChild(back);
+      }
+      if (document.body) {
+        document.body.classList.remove('modal-open');
+        document.body.style.removeProperty('overflow');
+        document.body.style.removeProperty('padding-right');
+      }
+      if (!box) return false;
+      box.style.display = 'none';
+      box.style.visibility = 'hidden';
+      box.setAttribute('aria-hidden', 'true');
+      return true;
+    }
+
+    let clicked = false;
+    if (root && document.body && document.body.contains(root)) {
       const sels = ['[data-bs-dismiss]', '.btn-close', 'button.close', 'a.close', '[data-dismiss]', 'button[aria-label="Close"]'];
       for (let i = 0; i < sels.length; i++) {
         let btn = null;
         try { btn = root.querySelector(sels[i]); } catch (e) { btn = null; }
         if (btn) {
           try { btn.click(); } catch (e) { }
-          return true;
+          clicked = true;
+          break;
         }
       }
-      root.style.display = 'none';
-      return true;
+      if (!clicked) root.style.display = 'none';
     }
+
+    if (hideChooser()) clicked = true;
+    else if (root && shown(root)) root.style.display = 'none';
+    return clicked;
+  }
 
     function openAssignPopup() {
       const bar = document.querySelector('#actions_list a[onclick*="assign_action_popup"]') ||
