@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Exorigo UPOS – Formatki ekspertyz
 // @namespace    https://servicedeskv5.exorigo-upos.pl/expertise-templates
-// @version      1.4.0
+// @version      1.4.1
 // @description  Formatki ekspertyz dla modelu urządzenia
 // @match        https://servicedeskv5.exorigo-upos.pl/*
 // @run-at       document-idle
@@ -685,6 +685,38 @@
   }
 
   async function fetchActionCatalog(requestId) {
+    function actionIdFromNode(node) {
+      const attrs = ['href', 'onclick', 'data-url', 'data-href', 'data-action-id', 'data-id'];
+      for (let i = 0; i < attrs.length; i++) {
+        const raw = node.getAttribute(attrs[i]);
+        if (!raw) continue;
+        const hit = String(raw).match(/assign_action?([^"'s>]*)/);
+        if (hit) {
+          const idMatch = hit[1].match(/(?:^|&)action_id=(d+)/);
+          if (idMatch) return idMatch[1];
+        }
+        if (attrs[i] === 'data-action-id' || attrs[i] === 'data-id') {
+          const plain = String(raw).trim();
+          if (/^d+$/.test(plain)) return plain;
+        }
+      }
+      return null;
+    }
+
+    function catalogFrom(root) {
+      const out = [];
+      const seen = {};
+      const nodes = collectDeep(root, 'a, button, [onclick], [data-action-id], [data-url]');
+      nodes.forEach(function (node) {
+        const id = actionIdFromNode(node);
+        if (!id || seen[id]) return;
+        seen[id] = true;
+        const name = norm(node.getAttribute('title') || '') || norm(node.textContent);
+        out.push({ id: String(id), name: name });
+      });
+      return out;
+    }
+
     const url = '/repair_request_documents/assign_action_popup?repair_request_id=' + encodeURIComponent(requestId);
     const res = await fetch(url, {
       credentials: 'same-origin',
@@ -693,19 +725,7 @@
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const html = await res.text();
     const doc = new DOMParser().parseFromString(html, 'text/html');
-    const anchors = collectDeep(doc, 'a[href*="action_id="]');
-    const out = [];
-    const seen = {};
-    anchors.forEach(function (a) {
-      const href = a.getAttribute('href') || '';
-      const m = href.match(/assign_action\?[^#]*?\baction_id=(\d+)/);
-      if (!m || seen[m[1]]) return;
-      const name = norm(a.textContent);
-      if (!name) return;
-      seen[m[1]] = true;
-      out.push({ id: m[1], name: name });
-    });
-    return out;
+    return catalogFrom(doc);
   }
 
   function applyTurboStream(html) {
@@ -726,6 +746,10 @@
       if (action === 'append') target.insertAdjacentHTML('beforeend', tpl.innerHTML);
       else if (action === 'prepend') target.insertAdjacentHTML('afterbegin', tpl.innerHTML);
       else if (action === 'replace') target.innerHTML = tpl.innerHTML;
+      else if (action === 'update') target.innerHTML = tpl.innerHTML;
+      else if (action === 'before') target.insertAdjacentHTML('beforebegin', tpl.innerHTML);
+      else if (action === 'after') target.insertAdjacentHTML('afterend', tpl.innerHTML);
+      else if (action === 'remove') target.parentNode.removeChild(target);
       else return;
       did = true;
     });
@@ -809,9 +833,9 @@
   function resolveAction(saved, catalog) {
     const id = saved.id ? String(saved.id) : '';
     const byId = id ? catalog.filter(function (c) { return String(c.id) === id; })[0] : null;
-    if (byId) return byId;
+    if (byId) return { id: String(byId.id), name: byId.name || saved.name };
     const byName = catalog.filter(function (c) { return same(c.name, saved.name); })[0];
-    if (byName) return byName;
+    if (byName) return { id: String(byName.id), name: byName.name || saved.name };
     if (id) return { id: id, name: saved.name };
     return null;
   }
@@ -836,8 +860,6 @@
     }
 
     const existing = readAssignedActions(catalog);
-    let added = 0;
-    let skipped = 0;
     const missing = [];
     const failed = [];
 
@@ -848,19 +870,29 @@
       const duplicate = existing.some(function (x) {
         return (x.id && resolved.id && String(x.id) === String(resolved.id)) || same(x.name, resolved.name);
       });
-      if (duplicate) { skipped++; continue; }
+      if (duplicate) continue;
       try {
         await assignAction(requestId, resolved.id, token);
         existing.push({ id: String(resolved.id), name: resolved.name });
-        added++;
       } catch (e) {
         console.error('[formatki] nie udało się dodać akcji', resolved, e);
-        failed.push(resolved.name);
+        failed.push(resolved.name + ' (' + (e && e.message ? e.message : 'błąd') + ')');
       }
     }
 
-    if (missing.length || failed.length) {
-      console.warn('[formatki] akcje – brak w katalogu:', missing, 'błąd:', failed);
+    restoreControls(form, template.controls);
+
+    const after = readAssignedActions(null);
+    const absent = actions.map(function (a) { return a.name; }).filter(function (name) {
+      return !after.some(function (x) { return same(x.name, name); });
+    });
+
+    if (failed.length || absent.length) {
+      const parts = [];
+      if (failed.length) parts.push('błąd: ' + failed.join(', '));
+      if (absent.length) parts.push('nie dodano: ' + absent.join(', '));
+      console.warn('[formatki] akcje – brak w katalogu:', missing, 'błąd:', failed, 'brak w formularzu:', absent);
+      syncBadge(modal, 'akcje – ' + parts.join('; '), 'warn');
     }
     toast('Wklejono ' + template.name);
   }
