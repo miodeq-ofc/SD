@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Exorigo UPOS – Formatki ekspertyz
 // @namespace    https://servicedeskv5.exorigo-upos.pl/expertise-templates
-// @version      1.4.3
+// @version      1.4.4
 // @description  Formatki ekspertyz dla modelu urządzenia
 // @match        https://servicedeskv5.exorigo-upos.pl/*
 // @run-at       document-idle
@@ -914,6 +914,33 @@
       return byName;
     }
 
+    function popupRootFor(node) {
+      let el = node;
+      for (let i = 0; i < 12 && el; i++) {
+        const id = String(el.id || '');
+        const cls = String(el.className || '');
+        const role = el.getAttribute ? String(el.getAttribute('role') || '') : '';
+        if (role === 'dialog' || /popup|modal|dialog/i.test(id) || /popup|modal|dialog/i.test(cls)) return el;
+        el = el.parentElement;
+      }
+      return null;
+    }
+
+    function closePopup(root) {
+      if (!root || !document.body || !document.body.contains(root)) return false;
+      const sels = ['[data-bs-dismiss]', '.btn-close', 'button.close', 'a.close', '[data-dismiss]', 'button[aria-label="Close"]'];
+      for (let i = 0; i < sels.length; i++) {
+        let btn = null;
+        try { btn = root.querySelector(sels[i]); } catch (e) { btn = null; }
+        if (btn) {
+          try { btn.click(); } catch (e) { }
+          return true;
+        }
+      }
+      root.style.display = 'none';
+      return true;
+    }
+
     function openAssignPopup() {
       const bar = document.querySelector('#actions_list a[onclick*="assign_action_popup"]') ||
         document.querySelector('#actions_list a[title="Assign Action"]');
@@ -965,6 +992,7 @@
     const missing = [];
     const failed = [];
     let popupOpened = false;
+    let popupRoot = null;
 
     for (let i = 0; i < actions.length; i++) {
       const saved = actions[i];
@@ -987,6 +1015,7 @@
       }
 
       if (link) {
+        if (!popupRoot) popupRoot = popupRootFor(link);
         try { link.click(); } catch (e) { }
         const appeared = await waitFor(function () { return rowPresent(resolved.id, resolved.name); }, 3000);
         if (appeared) done = true;
@@ -1016,6 +1045,8 @@
     const absent = actions.map(function (a) { return a.name; }).filter(function (name) {
       return !rowPresent('', name);
     });
+
+    if (popupRoot) closePopup(popupRoot);
 
     if (failed.length || absent.length) {
       const parts = [];
