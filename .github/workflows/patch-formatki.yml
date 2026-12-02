@@ -1,0 +1,36 @@
+name: formatki-patch
+
+on:
+  push:
+    branches:
+      - fix/actions-1.4.3
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: fix/actions-1.4.3
+          fetch-depth: 0
+
+      - name: Patch script.user.js
+        run: node .github/patch.cjs
+
+      - name: Syntax check
+        run: node --check script.user.js
+
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Formatki 1.4.3: akcje przez klik w Assign Action"
+          git push origin HEAD:fix/actions-1.4.3
+
+      - name: Publish to main
+        run: git push origin HEAD:main
