@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Exorigo UPOS – Formatki ekspertyz
 // @namespace    https://servicedeskv5.exorigo-upos.pl/expertise-templates
-// @version      1.4.2
+// @version      1.4.3
 // @description  Formatki ekspertyz dla modelu urządzenia
 // @match        https://servicedeskv5.exorigo-upos.pl/*
 // @run-at       document-idle
@@ -865,6 +865,84 @@
   }
 
   async function applyTemplate(modal, form, requestId, template) {
+    function digitsOnly(value) {
+      const text = String(value || '').trim();
+      if (!text) return '';
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        if (ch < '0' || ch > '9') return '';
+      }
+      return text;
+    }
+
+    function idFromText(value) {
+      const text = String(value || '');
+      const marker = 'action_id=';
+      let from = 0;
+      while (from < text.length) {
+        const at = text.indexOf(marker, from);
+        if (at < 0) break;
+        let i = at + marker.length;
+        let digits = '';
+        while (i < text.length && text[i] >= '0' && text[i] <= '9') {
+          digits += text[i];
+          i++;
+        }
+        if (digits) return digits;
+        from = at + marker.length;
+      }
+      return '';
+    }
+
+    function findAssignLink(actionId, name) {
+      const nodes = document.querySelectorAll('a, button, [onclick]');
+      let byName = null;
+      for (let i = 0; i < nodes.length; i++) {
+        const node = nodes[i];
+        if (node.closest && node.closest('#actions_list')) continue;
+        const direct = digitsOnly(node.getAttribute('data-action-id') || '');
+        if (actionId && direct && String(direct) === String(actionId)) return node;
+        const href = String(node.getAttribute('href') || '');
+        const click = String(node.getAttribute('onclick') || '');
+        const dataUrl = String(node.getAttribute('data-url') || '');
+        const blob = href + ' ' + click + ' ' + dataUrl;
+        if (blob.indexOf('assign_action?') < 0) continue;
+        const id = idFromText(blob);
+        if (actionId && id && String(id) === String(actionId)) return node;
+        if (!byName && name && same(node.textContent, name)) byName = node;
+      }
+      return byName;
+    }
+
+    function openAssignPopup() {
+      const bar = document.querySelector('#actions_list a[onclick*="assign_action_popup"]') ||
+        document.querySelector('#actions_list a[title="Assign Action"]');
+      if (!bar) return false;
+      try { bar.click(); } catch (e) { return false; }
+      return true;
+    }
+
+    function rowPresent(actionId, name) {
+      const rows = readAssignedActions(null);
+      return rows.some(function (x) {
+        return (actionId && x.id && String(x.id) === String(actionId)) || same(x.name, name);
+      });
+    }
+
+    function waitFor(check, timeout) {
+      return new Promise(function (resolve) {
+        const until = Date.now() + timeout;
+        const tick = function () {
+          let got = null;
+          try { got = check(); } catch (e) { got = null; }
+          if (got) { resolve(got); return; }
+          if (Date.now() > until) { resolve(null); return; }
+          setTimeout(tick, 120);
+        };
+        tick();
+      });
+    }
+
     const fields = normalizeFields(template.fields);
     writeFormValues(form, fields);
     restoreControls(form, template.controls);
@@ -880,12 +958,13 @@
     try {
       catalog = await fetchActionCatalog(requestId);
     } catch (e) {
-      console.warn('[formatki] nie udało się pobrać listy akcji – używam zapisanych ID', e);
+      console.warn('[formatki] nie udało się pobrać listy akcji', e);
     }
 
     const existing = readAssignedActions(catalog);
     const missing = [];
     const failed = [];
+    let popupOpened = false;
 
     for (let i = 0; i < actions.length; i++) {
       const saved = actions[i];
@@ -895,27 +974,54 @@
         return (x.id && resolved.id && String(x.id) === String(resolved.id)) || same(x.name, resolved.name);
       });
       if (duplicate) continue;
-      try {
-        await assignAction(requestId, resolved.id, token);
-        existing.push({ id: String(resolved.id), name: resolved.name });
-      } catch (e) {
-        console.error('[formatki] nie udało się dodać akcji', resolved, e);
-        failed.push(resolved.name + ' (' + (e && e.message ? e.message : 'błąd') + ')');
+
+      let done = false;
+      let reason = '';
+
+      let link = findAssignLink(resolved.id, resolved.name);
+      if (!link && !popupOpened) {
+        popupOpened = openAssignPopup();
+        if (popupOpened) {
+          link = await waitFor(function () { return findAssignLink(resolved.id, resolved.name); }, 2500);
+        }
       }
+
+      if (link) {
+        try { link.click(); } catch (e) { }
+        const appeared = await waitFor(function () { return rowPresent(resolved.id, resolved.name); }, 3000);
+        if (appeared) done = true;
+        else reason = 'klik nie dodal wiersza';
+      } else {
+        reason = 'brak linku w menu';
+      }
+
+      if (!done) {
+        try {
+          await assignAction(requestId, resolved.id, token);
+          const appeared = await waitFor(function () { return rowPresent(resolved.id, resolved.name); }, 2500);
+          if (appeared) done = true;
+          else reason = reason + '; POST bez wiersza';
+        } catch (e) {
+          const msg = e && e.message ? e.message : 'blad';
+          reason = reason + '; POST ' + msg;
+        }
+      }
+
+      if (done) existing.push({ id: String(resolved.id), name: resolved.name });
+      else failed.push(resolved.name + ' (' + reason + ')');
     }
 
     restoreControls(form, template.controls);
 
-    const after = readAssignedActions(null);
     const absent = actions.map(function (a) { return a.name; }).filter(function (name) {
-      return !after.some(function (x) { return same(x.name, name); });
+      return !rowPresent('', name);
     });
 
     if (failed.length || absent.length) {
       const parts = [];
-      if (failed.length) parts.push('błąd: ' + failed.join(', '));
+      if (failed.length) parts.push('blad: ' + failed.join(', '));
       if (absent.length) parts.push('nie dodano: ' + absent.join(', '));
-      console.warn('[formatki] akcje – brak w katalogu:', missing, 'błąd:', failed, 'brak w formularzu:', absent);
+      console.warn('[formatki] akcje', missing, failed, absent);
       syncBadge(modal, 'akcje – ' + parts.join('; '), 'warn');
     }
     toast('Wklejono ' + template.name);
