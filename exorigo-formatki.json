@@ -10,61 +10,6 @@
               "name": "Diagnostyka"
             }
           ],
-          "controls": {
-            "c:document[attached_actions_attributes][45][_destroy]=1": {
-              "c": false,
-              "g": "document[attached_actions_attributes][45][_destroy]",
-              "k": "c",
-              "t": ""
-            },
-            "c:document[in_external_service]=1": {
-              "c": true,
-              "g": "document[in_external_service]",
-              "k": "c",
-              "t": "In External Service:"
-            },
-            "c:document[mechanical_damage]=1": {
-              "c": false,
-              "g": "document[mechanical_damage]",
-              "k": "c",
-              "t": ""
-            },
-            "n:document[accepted]": {
-              "k": "s",
-              "t": "Yes",
-              "v": "true"
-            },
-            "n:document[cause]": {
-              "k": "t",
-              "v": "Pęknięty ekran, wysyłka 4POS"
-            },
-            "n:document[in_external_service_text]": {
-              "k": "t",
-              "v": "4POS"
-            },
-            "n:document[shipment_justification_id]": {
-              "k": "s",
-              "t": "Justified dispatch",
-              "v": "2"
-            },
-            "n:document[warranty]": {
-              "k": "s",
-              "t": "No",
-              "v": "false"
-            },
-            "n:document[warranty_justification]": {
-              "k": "t",
-              "v": "-"
-            },
-            "n:document[work_time_hours]": {
-              "k": "t",
-              "v": "0"
-            },
-            "n:document[work_time_minutes]": {
-              "k": "t",
-              "v": "0"
-            }
-          },
           "fields": {
             "accepted": "true",
             "cause": "Pęknięty ekran, wysyłka 4POS",
@@ -99,75 +44,6 @@
               "name": "Diagnostyka"
             }
           ],
-          "controls": {
-            "c:document[attached_actions_attributes][45][_destroy]=1": {
-              "c": false,
-              "g": "document[attached_actions_attributes][45][_destroy]",
-              "k": "c",
-              "t": ""
-            },
-            "c:document[attached_actions_attributes][47][_destroy]=1": {
-              "c": false,
-              "g": "document[attached_actions_attributes][47][_destroy]",
-              "k": "c",
-              "t": ""
-            },
-            "c:document[attached_actions_attributes][50][_destroy]=1": {
-              "c": false,
-              "g": "document[attached_actions_attributes][50][_destroy]",
-              "k": "c",
-              "t": ""
-            },
-            "c:document[attached_actions_attributes][61][_destroy]=1": {
-              "c": false,
-              "g": "document[attached_actions_attributes][61][_destroy]",
-              "k": "c",
-              "t": ""
-            },
-            "c:document[in_external_service]=1": {
-              "c": false,
-              "g": "document[in_external_service]",
-              "k": "c",
-              "t": "In External Service:"
-            },
-            "c:document[mechanical_damage]=1": {
-              "c": false,
-              "g": "document[mechanical_damage]",
-              "k": "c",
-              "t": ""
-            },
-            "n:document[accepted]": {
-              "k": "s",
-              "t": "Yes",
-              "v": "true"
-            },
-            "n:document[cause]": {
-              "k": "t",
-              "v": "Sprawny, testy, wgrano system testowy, test portów oraz podzespołów"
-            },
-            "n:document[shipment_justification_id]": {
-              "k": "s",
-              "t": "No fault found",
-              "v": "1"
-            },
-            "n:document[warranty]": {
-              "k": "s",
-              "t": "No",
-              "v": "false"
-            },
-            "n:document[warranty_justification]": {
-              "k": "t",
-              "v": "-"
-            },
-            "n:document[work_time_hours]": {
-              "k": "t",
-              "v": "0"
-            },
-            "n:document[work_time_minutes]": {
-              "k": "t",
-              "v": "0"
-            }
-          },
           "fields": {
             "accepted": "true",
             "cause": "Sprawny, testy, wgrano system testowy, test portów oraz podzespołów",
@@ -182,6 +58,23 @@
             "workTimeMinutes": "0"
           },
           "name": "Sprawny"
+        },
+        {
+          "actions": [],
+          "fields": {
+            "accepted": "",
+            "cause": "test",
+            "inExternalService": false,
+            "inExternalServiceText": "",
+            "mechanicalDamage": false,
+            "shipmentJustificationId": "2",
+            "shipmentJustificationLabel": "Justified dispatch",
+            "warranty": "",
+            "warrantyJustification": "",
+            "workTimeHours": "0",
+            "workTimeMinutes": "0"
+          },
+          "name": "test"
         }
       ]
     },
@@ -207,7 +100,6 @@
               "name": "Diagnostyka"
             }
           ],
-          "controls": {},
           "fields": {
             "accepted": "true",
             "cause": "sprawna, brak usterek, testy portów,",
@@ -247,7 +139,6 @@
               "name": "Diagnostyka"
             }
           ],
-          "controls": {},
           "fields": {
             "accepted": "true",
             "cause": "Naprawa kasetki. testy, sprawna",
@@ -282,7 +173,6 @@
               "name": "Diagnostyka"
             }
           ],
-          "controls": {},
           "fields": {
             "accepted": "true",
             "cause": "Naprawa kasetki. testy, naklejono naklejkę, sprawna",
@@ -317,75 +207,6 @@
               "name": "Diagnostyka"
             }
           ],
-          "controls": {
-            "c:document[attached_actions_attributes][45][_destroy]=1": {
-              "c": false,
-              "g": "document[attached_actions_attributes][45][_destroy]",
-              "k": "c",
-              "t": ""
-            },
-            "c:document[attached_actions_attributes][47][_destroy]=1": {
-              "c": false,
-              "g": "document[attached_actions_attributes][47][_destroy]",
-              "k": "c",
-              "t": ""
-            },
-            "c:document[attached_actions_attributes][50][_destroy]=1": {
-              "c": false,
-              "g": "document[attached_actions_attributes][50][_destroy]",
-              "k": "c",
-              "t": ""
-            },
-            "c:document[attached_actions_attributes][61][_destroy]=1": {
-              "c": false,
-              "g": "document[attached_actions_attributes][61][_destroy]",
-              "k": "c",
-              "t": ""
-            },
-            "c:document[in_external_service]=1": {
-              "c": false,
-              "g": "document[in_external_service]",
-              "k": "c",
-              "t": "In External Service:"
-            },
-            "c:document[mechanical_damage]=1": {
-              "c": false,
-              "g": "document[mechanical_damage]",
-              "k": "c",
-              "t": ""
-            },
-            "n:document[accepted]": {
-              "k": "s",
-              "t": "Yes",
-              "v": "true"
-            },
-            "n:document[cause]": {
-              "k": "t",
-              "v": "Naprawa sprężyn mechanizmu, sprawna, testy "
-            },
-            "n:document[shipment_justification_id]": {
-              "k": "s",
-              "t": "Justified dispatch",
-              "v": "2"
-            },
-            "n:document[warranty]": {
-              "k": "s",
-              "t": "No",
-              "v": "false"
-            },
-            "n:document[warranty_justification]": {
-              "k": "t",
-              "v": "-"
-            },
-            "n:document[work_time_hours]": {
-              "k": "t",
-              "v": "0"
-            },
-            "n:document[work_time_minutes]": {
-              "k": "t",
-              "v": "0"
-            }
-          },
           "fields": {
             "accepted": "true",
             "cause": "Naprawa sprężyn mechanizmu, sprawna, testy ",
@@ -412,7 +233,6 @@
               "name": "Diagnostyka"
             }
           ],
-          "controls": {},
           "fields": {
             "accepted": "true",
             "cause": "Uszkodzona obudowa kasetki, naprawa niemożliwa, utylizacja",
@@ -448,7 +268,6 @@
               "name": "Diagnostyka"
             }
           ],
-          "controls": {},
           "fields": {
             "accepted": "true",
             "cause": "Brak klucz, dołożono 2 klucze z depozytu klienta, sprawna",
@@ -483,7 +302,6 @@
               "name": "Diagnostyka"
             }
           ],
-          "controls": {},
           "fields": {
             "accepted": "true",
             "cause": "Brak podstawy, sprawna, testy, czyszczenie",
@@ -523,75 +341,6 @@
               "name": "Testy kontrolne"
             }
           ],
-          "controls": {
-            "c:document[attached_actions_attributes][45][_destroy]=1": {
-              "c": false,
-              "g": "document[attached_actions_attributes][45][_destroy]",
-              "k": "c",
-              "t": ""
-            },
-            "c:document[attached_actions_attributes][47][_destroy]=1": {
-              "c": false,
-              "g": "document[attached_actions_attributes][47][_destroy]",
-              "k": "c",
-              "t": ""
-            },
-            "c:document[attached_actions_attributes][50][_destroy]=1": {
-              "c": false,
-              "g": "document[attached_actions_attributes][50][_destroy]",
-              "k": "c",
-              "t": ""
-            },
-            "c:document[attached_actions_attributes][61][_destroy]=1": {
-              "c": false,
-              "g": "document[attached_actions_attributes][61][_destroy]",
-              "k": "c",
-              "t": ""
-            },
-            "c:document[in_external_service]=1": {
-              "c": false,
-              "g": "document[in_external_service]",
-              "k": "c",
-              "t": "In External Service:"
-            },
-            "c:document[mechanical_damage]=1": {
-              "c": false,
-              "g": "document[mechanical_damage]",
-              "k": "c",
-              "t": ""
-            },
-            "n:document[accepted]": {
-              "k": "s",
-              "t": "Yes",
-              "v": "true"
-            },
-            "n:document[cause]": {
-              "k": "t",
-              "v": "Wygięta podstawa kasetki, naprawa, testy, sprawna"
-            },
-            "n:document[shipment_justification_id]": {
-              "k": "s",
-              "t": "Justified dispatch",
-              "v": "2"
-            },
-            "n:document[warranty]": {
-              "k": "s",
-              "t": "No",
-              "v": "false"
-            },
-            "n:document[warranty_justification]": {
-              "k": "t",
-              "v": "-"
-            },
-            "n:document[work_time_hours]": {
-              "k": "t",
-              "v": "0"
-            },
-            "n:document[work_time_minutes]": {
-              "k": "t",
-              "v": "0"
-            }
-          },
           "fields": {
             "accepted": "true",
             "cause": "Wygięta podstawa kasetki, naprawa, testy, sprawna",
@@ -618,7 +367,6 @@
               "name": "Diagnostyka"
             }
           ],
-          "controls": {},
           "fields": {
             "accepted": "true",
             "cause": "Uszkodzony zamek otwierający kasetkę, naprawa niemożliwa, utylizacja",
@@ -654,7 +402,6 @@
               "name": "Diagnostyka"
             }
           ],
-          "controls": {},
           "fields": {
             "accepted": "true",
             "cause": "sprawny, wykonano testy kontrolne",
@@ -694,7 +441,6 @@
               "name": "Diagnostyka"
             }
           ],
-          "controls": {},
           "fields": {
             "accepted": "true",
             "cause": "Wymiana akumulatora, testy, sprawny",
@@ -734,7 +480,6 @@
               "name": "Diagnostyka"
             }
           ],
-          "controls": {},
           "fields": {
             "accepted": "true",
             "cause": "Wgrano czysty system , nie wymaga hasła do BIOS. testy , sprawny",
@@ -762,61 +507,6 @@
               "name": "Diagnostyka"
             }
           ],
-          "controls": {
-            "c:document[attached_actions_attributes][45][_destroy]=1": {
-              "c": false,
-              "g": "document[attached_actions_attributes][45][_destroy]",
-              "k": "c",
-              "t": ""
-            },
-            "c:document[in_external_service]=1": {
-              "c": true,
-              "g": "document[in_external_service]",
-              "k": "c",
-              "t": "In External Service:"
-            },
-            "c:document[mechanical_damage]=1": {
-              "c": false,
-              "g": "document[mechanical_damage]",
-              "k": "c",
-              "t": ""
-            },
-            "n:document[accepted]": {
-              "k": "s",
-              "t": "Yes",
-              "v": "true"
-            },
-            "n:document[cause]": {
-              "k": "t",
-              "v": "uszkodzony dysk, wysyłka Clarifity"
-            },
-            "n:document[in_external_service_text]": {
-              "k": "t",
-              "v": "Clarifity"
-            },
-            "n:document[shipment_justification_id]": {
-              "k": "s",
-              "t": "Justified dispatch",
-              "v": "2"
-            },
-            "n:document[warranty]": {
-              "k": "s",
-              "t": "No",
-              "v": "false"
-            },
-            "n:document[warranty_justification]": {
-              "k": "t",
-              "v": "-"
-            },
-            "n:document[work_time_hours]": {
-              "k": "t",
-              "v": "0"
-            },
-            "n:document[work_time_minutes]": {
-              "k": "t",
-              "v": "0"
-            }
-          },
           "fields": {
             "accepted": "true",
             "cause": "uszkodzony dysk, wysyłka Clarifity",
@@ -851,75 +541,6 @@
               "name": "Diagnostyka"
             }
           ],
-          "controls": {
-            "c:document[attached_actions_attributes][45][_destroy]=1": {
-              "c": false,
-              "g": "document[attached_actions_attributes][45][_destroy]",
-              "k": "c",
-              "t": ""
-            },
-            "c:document[attached_actions_attributes][47][_destroy]=1": {
-              "c": false,
-              "g": "document[attached_actions_attributes][47][_destroy]",
-              "k": "c",
-              "t": ""
-            },
-            "c:document[attached_actions_attributes][50][_destroy]=1": {
-              "c": false,
-              "g": "document[attached_actions_attributes][50][_destroy]",
-              "k": "c",
-              "t": ""
-            },
-            "c:document[attached_actions_attributes][61][_destroy]=1": {
-              "c": false,
-              "g": "document[attached_actions_attributes][61][_destroy]",
-              "k": "c",
-              "t": ""
-            },
-            "c:document[in_external_service]=1": {
-              "c": false,
-              "g": "document[in_external_service]",
-              "k": "c",
-              "t": "In External Service:"
-            },
-            "c:document[mechanical_damage]=1": {
-              "c": false,
-              "g": "document[mechanical_damage]",
-              "k": "c",
-              "t": ""
-            },
-            "n:document[accepted]": {
-              "k": "s",
-              "t": "Yes",
-              "v": "true"
-            },
-            "n:document[cause]": {
-              "k": "t",
-              "v": "Wgrano nowy obraz, test podzespołów, sprawny"
-            },
-            "n:document[shipment_justification_id]": {
-              "k": "s",
-              "t": "No fault found",
-              "v": "1"
-            },
-            "n:document[warranty]": {
-              "k": "s",
-              "t": "No",
-              "v": "false"
-            },
-            "n:document[warranty_justification]": {
-              "k": "t",
-              "v": "-"
-            },
-            "n:document[work_time_hours]": {
-              "k": "t",
-              "v": "0"
-            },
-            "n:document[work_time_minutes]": {
-              "k": "t",
-              "v": "0"
-            }
-          },
           "fields": {
             "accepted": "true",
             "cause": "Wgrano nowy obraz, test podzespołów, sprawny",
@@ -947,61 +568,6 @@
               "name": "Diagnostyka"
             }
           ],
-          "controls": {
-            "c:document[attached_actions_attributes][45][_destroy]=1": {
-              "c": false,
-              "g": "document[attached_actions_attributes][45][_destroy]",
-              "k": "c",
-              "t": ""
-            },
-            "c:document[in_external_service]=1": {
-              "c": true,
-              "g": "document[in_external_service]",
-              "k": "c",
-              "t": "In External Service:"
-            },
-            "c:document[mechanical_damage]=1": {
-              "c": false,
-              "g": "document[mechanical_damage]",
-              "k": "c",
-              "t": ""
-            },
-            "n:document[accepted]": {
-              "k": "s",
-              "t": "Yes",
-              "v": "true"
-            },
-            "n:document[cause]": {
-              "k": "t",
-              "v": "Uszkodzona pamięć RAM, wysyłka Clarifity "
-            },
-            "n:document[in_external_service_text]": {
-              "k": "t",
-              "v": "Clarifity"
-            },
-            "n:document[shipment_justification_id]": {
-              "k": "s",
-              "t": "Justified dispatch",
-              "v": "2"
-            },
-            "n:document[warranty]": {
-              "k": "s",
-              "t": "No",
-              "v": "false"
-            },
-            "n:document[warranty_justification]": {
-              "k": "t",
-              "v": "-"
-            },
-            "n:document[work_time_hours]": {
-              "k": "t",
-              "v": "0"
-            },
-            "n:document[work_time_minutes]": {
-              "k": "t",
-              "v": "0"
-            }
-          },
           "fields": {
             "accepted": "true",
             "cause": "Uszkodzona pamięć RAM, wysyłka Clarifity ",
@@ -1037,69 +603,6 @@
               "name": "Diagnostyka"
             }
           ],
-          "controls": {
-            "c:document[attached_actions_attributes][45][_destroy]=1": {
-              "c": false,
-              "g": "document[attached_actions_attributes][45][_destroy]",
-              "k": "c",
-              "t": ""
-            },
-            "c:document[attached_actions_attributes][47][_destroy]=1": {
-              "c": false,
-              "g": "document[attached_actions_attributes][47][_destroy]",
-              "k": "c",
-              "t": ""
-            },
-            "c:document[attached_actions_attributes][61][_destroy]=1": {
-              "c": false,
-              "g": "document[attached_actions_attributes][61][_destroy]",
-              "k": "c",
-              "t": ""
-            },
-            "c:document[in_external_service]=1": {
-              "c": false,
-              "g": "document[in_external_service]",
-              "k": "c",
-              "t": "In External Service:"
-            },
-            "c:document[mechanical_damage]=1": {
-              "c": false,
-              "g": "document[mechanical_damage]",
-              "k": "c",
-              "t": ""
-            },
-            "n:document[accepted]": {
-              "k": "s",
-              "t": "Yes",
-              "v": "true"
-            },
-            "n:document[cause]": {
-              "k": "t",
-              "v": "Sprawna, testy, elektrozamek sprawny "
-            },
-            "n:document[shipment_justification_id]": {
-              "k": "s",
-              "t": "No fault found",
-              "v": "1"
-            },
-            "n:document[warranty]": {
-              "k": "s",
-              "t": "No",
-              "v": "false"
-            },
-            "n:document[warranty_justification]": {
-              "k": "t",
-              "v": "-"
-            },
-            "n:document[work_time_hours]": {
-              "k": "t",
-              "v": "0"
-            },
-            "n:document[work_time_minutes]": {
-              "k": "t",
-              "v": "0"
-            }
-          },
           "fields": {
             "accepted": "true",
             "cause": "Sprawna, testy, elektrozamek sprawny ",
@@ -1134,75 +637,6 @@
               "name": "Diagnostyka"
             }
           ],
-          "controls": {
-            "c:document[attached_actions_attributes][45][_destroy]=1": {
-              "c": false,
-              "g": "document[attached_actions_attributes][45][_destroy]",
-              "k": "c",
-              "t": ""
-            },
-            "c:document[attached_actions_attributes][47][_destroy]=1": {
-              "c": false,
-              "g": "document[attached_actions_attributes][47][_destroy]",
-              "k": "c",
-              "t": ""
-            },
-            "c:document[attached_actions_attributes][50][_destroy]=1": {
-              "c": false,
-              "g": "document[attached_actions_attributes][50][_destroy]",
-              "k": "c",
-              "t": ""
-            },
-            "c:document[attached_actions_attributes][61][_destroy]=1": {
-              "c": false,
-              "g": "document[attached_actions_attributes][61][_destroy]",
-              "k": "c",
-              "t": ""
-            },
-            "c:document[in_external_service]=1": {
-              "c": false,
-              "g": "document[in_external_service]",
-              "k": "c",
-              "t": "In External Service:"
-            },
-            "c:document[mechanical_damage]=1": {
-              "c": false,
-              "g": "document[mechanical_damage]",
-              "k": "c",
-              "t": ""
-            },
-            "n:document[accepted]": {
-              "k": "s",
-              "t": "Yes",
-              "v": "true"
-            },
-            "n:document[cause]": {
-              "k": "t",
-              "v": "Wymiana zamka, testy, sprawna."
-            },
-            "n:document[shipment_justification_id]": {
-              "k": "s",
-              "t": "Justified dispatch",
-              "v": "2"
-            },
-            "n:document[warranty]": {
-              "k": "s",
-              "t": "No",
-              "v": "false"
-            },
-            "n:document[warranty_justification]": {
-              "k": "t",
-              "v": "-"
-            },
-            "n:document[work_time_hours]": {
-              "k": "t",
-              "v": "0"
-            },
-            "n:document[work_time_minutes]": {
-              "k": "t",
-              "v": "0"
-            }
-          },
           "fields": {
             "accepted": "true",
             "cause": "Wymiana zamka, testy, sprawna.",
@@ -1238,69 +672,6 @@
               "name": "Diagnostyka"
             }
           ],
-          "controls": {
-            "c:document[attached_actions_attributes][45][_destroy]=1": {
-              "c": false,
-              "g": "document[attached_actions_attributes][45][_destroy]",
-              "k": "c",
-              "t": ""
-            },
-            "c:document[attached_actions_attributes][47][_destroy]=1": {
-              "c": false,
-              "g": "document[attached_actions_attributes][47][_destroy]",
-              "k": "c",
-              "t": ""
-            },
-            "c:document[attached_actions_attributes][61][_destroy]=1": {
-              "c": false,
-              "g": "document[attached_actions_attributes][61][_destroy]",
-              "k": "c",
-              "t": ""
-            },
-            "c:document[in_external_service]=1": {
-              "c": false,
-              "g": "document[in_external_service]",
-              "k": "c",
-              "t": "In External Service:"
-            },
-            "c:document[mechanical_damage]=1": {
-              "c": false,
-              "g": "document[mechanical_damage]",
-              "k": "c",
-              "t": ""
-            },
-            "n:document[accepted]": {
-              "k": "s",
-              "t": "Yes",
-              "v": "true"
-            },
-            "n:document[cause]": {
-              "k": "t",
-              "v": "Sprawny, wykonano czyszczenie, testy komunikacji, sprawny"
-            },
-            "n:document[shipment_justification_id]": {
-              "k": "s",
-              "t": "No fault found",
-              "v": "1"
-            },
-            "n:document[warranty]": {
-              "k": "s",
-              "t": "No",
-              "v": "false"
-            },
-            "n:document[warranty_justification]": {
-              "k": "t",
-              "v": "-"
-            },
-            "n:document[work_time_hours]": {
-              "k": "t",
-              "v": "0"
-            },
-            "n:document[work_time_minutes]": {
-              "k": "t",
-              "v": "0"
-            }
-          },
           "fields": {
             "accepted": "true",
             "cause": "Sprawny, wykonano czyszczenie, testy komunikacji, sprawny",
@@ -1327,63 +698,6 @@
               "name": "Diagnostyka"
             }
           ],
-          "controls": {
-            "c:document[attached_actions_attributes][45][_destroy]=1": {
-              "c": false,
-              "g": "document[attached_actions_attributes][45][_destroy]",
-              "k": "c",
-              "t": ""
-            },
-            "c:document[attached_actions_attributes][51][_destroy]=1": {
-              "c": false,
-              "g": "document[attached_actions_attributes][51][_destroy]",
-              "k": "c",
-              "t": ""
-            },
-            "c:document[in_external_service]=1": {
-              "c": false,
-              "g": "document[in_external_service]",
-              "k": "c",
-              "t": "In External Service:"
-            },
-            "c:document[mechanical_damage]=1": {
-              "c": false,
-              "g": "document[mechanical_damage]",
-              "k": "c",
-              "t": ""
-            },
-            "n:document[accepted]": {
-              "k": "s",
-              "t": "Yes",
-              "v": "true"
-            },
-            "n:document[cause]": {
-              "k": "t",
-              "v": "Uszkodzone styki, brak możliwości naprawy"
-            },
-            "n:document[shipment_justification_id]": {
-              "k": "s",
-              "t": "Justified dispatch",
-              "v": "2"
-            },
-            "n:document[warranty]": {
-              "k": "s",
-              "t": "No",
-              "v": "false"
-            },
-            "n:document[warranty_justification]": {
-              "k": "t",
-              "v": "-"
-            },
-            "n:document[work_time_hours]": {
-              "k": "t",
-              "v": "0"
-            },
-            "n:document[work_time_minutes]": {
-              "k": "t",
-              "v": "0"
-            }
-          },
           "fields": {
             "accepted": "true",
             "cause": "Uszkodzone styki, brak możliwości naprawy",
@@ -1415,63 +729,6 @@
               "name": "Diagnostyka"
             }
           ],
-          "controls": {
-            "c:document[attached_actions_attributes][45][_destroy]=1": {
-              "c": false,
-              "g": "document[attached_actions_attributes][45][_destroy]",
-              "k": "c",
-              "t": ""
-            },
-            "c:document[attached_actions_attributes][51][_destroy]=1": {
-              "c": false,
-              "g": "document[attached_actions_attributes][51][_destroy]",
-              "k": "c",
-              "t": ""
-            },
-            "c:document[in_external_service]=1": {
-              "c": false,
-              "g": "document[in_external_service]",
-              "k": "c",
-              "t": "In External Service:"
-            },
-            "c:document[mechanical_damage]=1": {
-              "c": false,
-              "g": "document[mechanical_damage]",
-              "k": "c",
-              "t": ""
-            },
-            "n:document[accepted]": {
-              "k": "s",
-              "t": "Yes",
-              "v": "true"
-            },
-            "n:document[cause]": {
-              "k": "t",
-              "v": "Uszkodzone styki komunikacyjne, naprawa niemożliwa"
-            },
-            "n:document[shipment_justification_id]": {
-              "k": "s",
-              "t": "Justified dispatch",
-              "v": "2"
-            },
-            "n:document[warranty]": {
-              "k": "s",
-              "t": "No",
-              "v": "false"
-            },
-            "n:document[warranty_justification]": {
-              "k": "t",
-              "v": "-"
-            },
-            "n:document[work_time_hours]": {
-              "k": "t",
-              "v": "0"
-            },
-            "n:document[work_time_minutes]": {
-              "k": "t",
-              "v": "0"
-            }
-          },
           "fields": {
             "accepted": "true",
             "cause": "Uszkodzone styki komunikacyjne, naprawa niemożliwa",
@@ -1503,63 +760,6 @@
               "name": "Diagnostyka"
             }
           ],
-          "controls": {
-            "c:document[attached_actions_attributes][45][_destroy]=1": {
-              "c": false,
-              "g": "document[attached_actions_attributes][45][_destroy]",
-              "k": "c",
-              "t": ""
-            },
-            "c:document[attached_actions_attributes][51][_destroy]=1": {
-              "c": false,
-              "g": "document[attached_actions_attributes][51][_destroy]",
-              "k": "c",
-              "t": ""
-            },
-            "c:document[in_external_service]=1": {
-              "c": false,
-              "g": "document[in_external_service]",
-              "k": "c",
-              "t": "In External Service:"
-            },
-            "c:document[mechanical_damage]=1": {
-              "c": false,
-              "g": "document[mechanical_damage]",
-              "k": "c",
-              "t": ""
-            },
-            "n:document[accepted]": {
-              "k": "s",
-              "t": "Yes",
-              "v": "true"
-            },
-            "n:document[cause]": {
-              "k": "t",
-              "v": "Uszkodzona matryca, martwe piksele, naprawa nieopłacalna"
-            },
-            "n:document[shipment_justification_id]": {
-              "k": "s",
-              "t": "Justified dispatch",
-              "v": "2"
-            },
-            "n:document[warranty]": {
-              "k": "s",
-              "t": "No",
-              "v": "false"
-            },
-            "n:document[warranty_justification]": {
-              "k": "t",
-              "v": "-"
-            },
-            "n:document[work_time_hours]": {
-              "k": "t",
-              "v": "0"
-            },
-            "n:document[work_time_minutes]": {
-              "k": "t",
-              "v": "0"
-            }
-          },
           "fields": {
             "accepted": "true",
             "cause": "Uszkodzona matryca, martwe piksele, naprawa nieopłacalna",
@@ -1595,69 +795,6 @@
               "name": "Diagnostyka"
             }
           ],
-          "controls": {
-            "c:document[attached_actions_attributes][45][_destroy]=1": {
-              "c": false,
-              "g": "document[attached_actions_attributes][45][_destroy]",
-              "k": "c",
-              "t": ""
-            },
-            "c:document[attached_actions_attributes][47][_destroy]=1": {
-              "c": false,
-              "g": "document[attached_actions_attributes][47][_destroy]",
-              "k": "c",
-              "t": ""
-            },
-            "c:document[attached_actions_attributes][61][_destroy]=1": {
-              "c": false,
-              "g": "document[attached_actions_attributes][61][_destroy]",
-              "k": "c",
-              "t": ""
-            },
-            "c:document[in_external_service]=1": {
-              "c": false,
-              "g": "document[in_external_service]",
-              "k": "c",
-              "t": "In External Service:"
-            },
-            "c:document[mechanical_damage]=1": {
-              "c": false,
-              "g": "document[mechanical_damage]",
-              "k": "c",
-              "t": ""
-            },
-            "n:document[accepted]": {
-              "k": "s",
-              "t": "Yes",
-              "v": "true"
-            },
-            "n:document[cause]": {
-              "k": "t",
-              "v": "Sprawny, nie wykryto usterki, test portów"
-            },
-            "n:document[shipment_justification_id]": {
-              "k": "s",
-              "t": "No fault found",
-              "v": "1"
-            },
-            "n:document[warranty]": {
-              "k": "s",
-              "t": "No",
-              "v": "false"
-            },
-            "n:document[warranty_justification]": {
-              "k": "t",
-              "v": "-"
-            },
-            "n:document[work_time_hours]": {
-              "k": "t",
-              "v": "0"
-            },
-            "n:document[work_time_minutes]": {
-              "k": "t",
-              "v": "0"
-            }
-          },
           "fields": {
             "accepted": "true",
             "cause": "Sprawny, nie wykryto usterki, test portów",
@@ -1693,69 +830,6 @@
               "name": "Diagnostyka"
             }
           ],
-          "controls": {
-            "c:document[attached_actions_attributes][45][_destroy]=1": {
-              "c": false,
-              "g": "document[attached_actions_attributes][45][_destroy]",
-              "k": "c",
-              "t": ""
-            },
-            "c:document[attached_actions_attributes][47][_destroy]=1": {
-              "c": false,
-              "g": "document[attached_actions_attributes][47][_destroy]",
-              "k": "c",
-              "t": ""
-            },
-            "c:document[attached_actions_attributes][61][_destroy]=1": {
-              "c": false,
-              "g": "document[attached_actions_attributes][61][_destroy]",
-              "k": "c",
-              "t": ""
-            },
-            "c:document[in_external_service]=1": {
-              "c": false,
-              "g": "document[in_external_service]",
-              "k": "c",
-              "t": "In External Service:"
-            },
-            "c:document[mechanical_damage]=1": {
-              "c": false,
-              "g": "document[mechanical_damage]",
-              "k": "c",
-              "t": ""
-            },
-            "n:document[accepted]": {
-              "k": "s",
-              "t": "Yes",
-              "v": "true"
-            },
-            "n:document[cause]": {
-              "k": "t",
-              "v": "Sprawna, testy, czyszczenie"
-            },
-            "n:document[shipment_justification_id]": {
-              "k": "s",
-              "t": "No fault found",
-              "v": "1"
-            },
-            "n:document[warranty]": {
-              "k": "s",
-              "t": "No",
-              "v": "false"
-            },
-            "n:document[warranty_justification]": {
-              "k": "t",
-              "v": "-"
-            },
-            "n:document[work_time_hours]": {
-              "k": "t",
-              "v": "0"
-            },
-            "n:document[work_time_minutes]": {
-              "k": "t",
-              "v": "0"
-            }
-          },
           "fields": {
             "accepted": "true",
             "cause": "Sprawna, testy, czyszczenie",
@@ -1795,75 +869,6 @@
               "name": "Diagnostyka"
             }
           ],
-          "controls": {
-            "c:document[attached_actions_attributes][45][_destroy]=1": {
-              "c": false,
-              "g": "document[attached_actions_attributes][45][_destroy]",
-              "k": "c",
-              "t": ""
-            },
-            "c:document[attached_actions_attributes][47][_destroy]=1": {
-              "c": false,
-              "g": "document[attached_actions_attributes][47][_destroy]",
-              "k": "c",
-              "t": ""
-            },
-            "c:document[attached_actions_attributes][50][_destroy]=1": {
-              "c": false,
-              "g": "document[attached_actions_attributes][50][_destroy]",
-              "k": "c",
-              "t": ""
-            },
-            "c:document[attached_actions_attributes][61][_destroy]=1": {
-              "c": false,
-              "g": "document[attached_actions_attributes][61][_destroy]",
-              "k": "c",
-              "t": ""
-            },
-            "c:document[in_external_service]=1": {
-              "c": false,
-              "g": "document[in_external_service]",
-              "k": "c",
-              "t": "In External Service:"
-            },
-            "c:document[mechanical_damage]=1": {
-              "c": false,
-              "g": "document[mechanical_damage]",
-              "k": "c",
-              "t": ""
-            },
-            "n:document[accepted]": {
-              "k": "s",
-              "t": "Yes",
-              "v": "true"
-            },
-            "n:document[cause]": {
-              "k": "t",
-              "v": "Wgrano system testowy, system sprawny, test portów oraz podzespołów"
-            },
-            "n:document[shipment_justification_id]": {
-              "k": "s",
-              "t": "No fault found",
-              "v": "1"
-            },
-            "n:document[warranty]": {
-              "k": "s",
-              "t": "No",
-              "v": "false"
-            },
-            "n:document[warranty_justification]": {
-              "k": "t",
-              "v": "-"
-            },
-            "n:document[work_time_hours]": {
-              "k": "t",
-              "v": "0"
-            },
-            "n:document[work_time_minutes]": {
-              "k": "t",
-              "v": "0"
-            }
-          },
           "fields": {
             "accepted": "true",
             "cause": "Wgrano system testowy, system sprawny, test portów oraz podzespołów",
@@ -1891,61 +896,6 @@
               "name": "Diagnostyka"
             }
           ],
-          "controls": {
-            "c:document[attached_actions_attributes][45][_destroy]=1": {
-              "c": false,
-              "g": "document[attached_actions_attributes][45][_destroy]",
-              "k": "c",
-              "t": ""
-            },
-            "c:document[in_external_service]=1": {
-              "c": true,
-              "g": "document[in_external_service]",
-              "k": "c",
-              "t": "In External Service:"
-            },
-            "c:document[mechanical_damage]=1": {
-              "c": false,
-              "g": "document[mechanical_damage]",
-              "k": "c",
-              "t": ""
-            },
-            "n:document[accepted]": {
-              "k": "s",
-              "t": "Yes",
-              "v": "true"
-            },
-            "n:document[cause]": {
-              "k": "t",
-              "v": "Pęknięta obudowa, wysyłka Vocovo"
-            },
-            "n:document[in_external_service_text]": {
-              "k": "t",
-              "v": "Vocovo"
-            },
-            "n:document[shipment_justification_id]": {
-              "k": "s",
-              "t": "Justified dispatch",
-              "v": "2"
-            },
-            "n:document[warranty]": {
-              "k": "s",
-              "t": "No",
-              "v": "false"
-            },
-            "n:document[warranty_justification]": {
-              "k": "t",
-              "v": "-"
-            },
-            "n:document[work_time_hours]": {
-              "k": "t",
-              "v": "0"
-            },
-            "n:document[work_time_minutes]": {
-              "k": "t",
-              "v": "0"
-            }
-          },
           "fields": {
             "accepted": "true",
             "cause": "Pęknięta obudowa, wysyłka Vocovo",
@@ -1976,69 +926,6 @@
               "name": "Diagnostyka"
             }
           ],
-          "controls": {
-            "c:document[attached_actions_attributes][45][_destroy]=1": {
-              "c": false,
-              "g": "document[attached_actions_attributes][45][_destroy]",
-              "k": "c",
-              "t": ""
-            },
-            "c:document[attached_actions_attributes][47][_destroy]=1": {
-              "c": false,
-              "g": "document[attached_actions_attributes][47][_destroy]",
-              "k": "c",
-              "t": ""
-            },
-            "c:document[attached_actions_attributes][61][_destroy]=1": {
-              "c": false,
-              "g": "document[attached_actions_attributes][61][_destroy]",
-              "k": "c",
-              "t": ""
-            },
-            "c:document[in_external_service]=1": {
-              "c": false,
-              "g": "document[in_external_service]",
-              "k": "c",
-              "t": "In External Service:"
-            },
-            "c:document[mechanical_damage]=1": {
-              "c": false,
-              "g": "document[mechanical_damage]",
-              "k": "c",
-              "t": ""
-            },
-            "n:document[accepted]": {
-              "k": "s",
-              "t": "Yes",
-              "v": "true"
-            },
-            "n:document[cause]": {
-              "k": "t",
-              "v": "Sprawna, testy komunikacji, testy łączności"
-            },
-            "n:document[shipment_justification_id]": {
-              "k": "s",
-              "t": "No fault found",
-              "v": "1"
-            },
-            "n:document[warranty]": {
-              "k": "s",
-              "t": "No",
-              "v": "false"
-            },
-            "n:document[warranty_justification]": {
-              "k": "t",
-              "v": "-"
-            },
-            "n:document[work_time_hours]": {
-              "k": "t",
-              "v": "0"
-            },
-            "n:document[work_time_minutes]": {
-              "k": "t",
-              "v": "0"
-            }
-          },
           "fields": {
             "accepted": "true",
             "cause": "Sprawna, testy komunikacji, testy łączności",
@@ -2061,61 +948,6 @@
               "name": "Diagnostyka"
             }
           ],
-          "controls": {
-            "c:document[attached_actions_attributes][45][_destroy]=1": {
-              "c": false,
-              "g": "document[attached_actions_attributes][45][_destroy]",
-              "k": "c",
-              "t": ""
-            },
-            "c:document[in_external_service]=1": {
-              "c": true,
-              "g": "document[in_external_service]",
-              "k": "c",
-              "t": "In External Service:"
-            },
-            "c:document[mechanical_damage]=1": {
-              "c": false,
-              "g": "document[mechanical_damage]",
-              "k": "c",
-              "t": ""
-            },
-            "n:document[accepted]": {
-              "k": "s",
-              "t": "Yes",
-              "v": "true"
-            },
-            "n:document[cause]": {
-              "k": "t",
-              "v": "Uszkodzony głośnik, wysyłka Vocovo"
-            },
-            "n:document[in_external_service_text]": {
-              "k": "t",
-              "v": "Vocovo"
-            },
-            "n:document[shipment_justification_id]": {
-              "k": "s",
-              "t": "Justified dispatch",
-              "v": "2"
-            },
-            "n:document[warranty]": {
-              "k": "s",
-              "t": "No",
-              "v": "false"
-            },
-            "n:document[warranty_justification]": {
-              "k": "t",
-              "v": "-"
-            },
-            "n:document[work_time_hours]": {
-              "k": "t",
-              "v": "0"
-            },
-            "n:document[work_time_minutes]": {
-              "k": "t",
-              "v": "0"
-            }
-          },
           "fields": {
             "accepted": "true",
             "cause": "Uszkodzony głośnik, wysyłka Vocovo",
@@ -2155,75 +987,6 @@
               "name": "Diagnostyka"
             }
           ],
-          "controls": {
-            "c:document[attached_actions_attributes][45][_destroy]=1": {
-              "c": false,
-              "g": "document[attached_actions_attributes][45][_destroy]",
-              "k": "c",
-              "t": ""
-            },
-            "c:document[attached_actions_attributes][47][_destroy]=1": {
-              "c": false,
-              "g": "document[attached_actions_attributes][47][_destroy]",
-              "k": "c",
-              "t": ""
-            },
-            "c:document[attached_actions_attributes][50][_destroy]=1": {
-              "c": false,
-              "g": "document[attached_actions_attributes][50][_destroy]",
-              "k": "c",
-              "t": ""
-            },
-            "c:document[attached_actions_attributes][61][_destroy]=1": {
-              "c": false,
-              "g": "document[attached_actions_attributes][61][_destroy]",
-              "k": "c",
-              "t": ""
-            },
-            "c:document[in_external_service]=1": {
-              "c": false,
-              "g": "document[in_external_service]",
-              "k": "c",
-              "t": "In External Service:"
-            },
-            "c:document[mechanical_damage]=1": {
-              "c": false,
-              "g": "document[mechanical_damage]",
-              "k": "c",
-              "t": ""
-            },
-            "n:document[accepted]": {
-              "k": "s",
-              "t": "Yes",
-              "v": "true"
-            },
-            "n:document[cause]": {
-              "k": "t",
-              "v": "Sprawny, wgrano system testowy, test portów oraz podzespołów"
-            },
-            "n:document[shipment_justification_id]": {
-              "k": "s",
-              "t": "No fault found",
-              "v": "1"
-            },
-            "n:document[warranty]": {
-              "k": "s",
-              "t": "No",
-              "v": "false"
-            },
-            "n:document[warranty_justification]": {
-              "k": "t",
-              "v": "-"
-            },
-            "n:document[work_time_hours]": {
-              "k": "t",
-              "v": "0"
-            },
-            "n:document[work_time_minutes]": {
-              "k": "t",
-              "v": "0"
-            }
-          },
           "fields": {
             "accepted": "true",
             "cause": "Sprawny, wgrano system testowy, test portów oraz podzespołów",
@@ -2259,69 +1022,6 @@
               "name": "Diagnostyka"
             }
           ],
-          "controls": {
-            "c:document[attached_actions_attributes][45][_destroy]=1": {
-              "c": false,
-              "g": "document[attached_actions_attributes][45][_destroy]",
-              "k": "c",
-              "t": ""
-            },
-            "c:document[attached_actions_attributes][47][_destroy]=1": {
-              "c": false,
-              "g": "document[attached_actions_attributes][47][_destroy]",
-              "k": "c",
-              "t": ""
-            },
-            "c:document[attached_actions_attributes][61][_destroy]=1": {
-              "c": false,
-              "g": "document[attached_actions_attributes][61][_destroy]",
-              "k": "c",
-              "t": ""
-            },
-            "c:document[in_external_service]=1": {
-              "c": false,
-              "g": "document[in_external_service]",
-              "k": "c",
-              "t": "In External Service:"
-            },
-            "c:document[mechanical_damage]=1": {
-              "c": false,
-              "g": "document[mechanical_damage]",
-              "k": "c",
-              "t": ""
-            },
-            "n:document[accepted]": {
-              "k": "s",
-              "t": "Yes",
-              "v": "true"
-            },
-            "n:document[cause]": {
-              "k": "t",
-              "v": "Testy kontrolne, sprawna, testy wydruku"
-            },
-            "n:document[shipment_justification_id]": {
-              "k": "s",
-              "t": "No fault found",
-              "v": "1"
-            },
-            "n:document[warranty]": {
-              "k": "s",
-              "t": "No",
-              "v": "false"
-            },
-            "n:document[warranty_justification]": {
-              "k": "t",
-              "v": "-"
-            },
-            "n:document[work_time_hours]": {
-              "k": "t",
-              "v": "0"
-            },
-            "n:document[work_time_minutes]": {
-              "k": "t",
-              "v": "0"
-            }
-          },
           "fields": {
             "accepted": "true",
             "cause": "Testy kontrolne, sprawna, testy wydruku",
