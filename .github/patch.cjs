@@ -60,7 +60,7 @@ src = src.slice(0, verAt) + verLine.replace('1.5.0', '1.5.1') + src.slice(verEnd
 
 if (src === original) throw new Error('brak zmian w pliku');
 if (src.indexOf('while (out.length)') < 0) throw new Error('brak obcinania interpunkcji');
-if (src.indexOf('JSON.stringify') >= 0) throw new Error('zostala konkatenacja');
+if (src.indexOf('var last = out.charAt(out.length - 1)') < 0) throw new Error('brak nowego ciala plain');
 if (src.indexOf('1.5.1') < 0) throw new Error('brak nowej wersji');
 
 fs.writeFileSync(PATH, src);
