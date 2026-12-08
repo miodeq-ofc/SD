@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Exorigo UPOS – Formatki ekspertyz
 // @namespace    https://servicedeskv5.exorigo-upos.pl/expertise-templates
-// @version      1.4.5
+// @version      1.5.0
 // @description  Formatki ekspertyz dla modelu urządzenia
 // @match        https://servicedeskv5.exorigo-upos.pl/*
 // @run-at       document-idle
@@ -1483,4 +1483,95 @@
   } else {
     boot();
   }
+})();
+/* ---- CI Current Location: pulsowanie gdy lokalizacja inna niz magazyn glowny ---- */
+(function () {
+  var OK_TEXT = "magazyn glowny depozytowy gli";
+  var CSS = "@keyframes formatkiLocBlink {" + String.fromCharCode(10) + "  0% { background-color: transparent; color: inherit; }" + String.fromCharCode(10) + "  50% { background-color: #d40000; color: #ffffff; }" + String.fromCharCode(10) + "  100% { background-color: transparent; color: inherit; }" + String.fromCharCode(10) + "}" + String.fromCharCode(10) + ".formatki-loc-blink {" + String.fromCharCode(10) + "  animation: formatkiLocBlink 1s ease-in-out infinite !important;" + String.fromCharCode(10) + "  border-radius: 3px;" + String.fromCharCode(10) + "}";
+
+  var PL = {};
+  PL[String.fromCharCode(261)] = "a";
+  PL[String.fromCharCode(263)] = "c";
+  PL[String.fromCharCode(281)] = "e";
+  PL[String.fromCharCode(322)] = "l";
+  PL[String.fromCharCode(324)] = "n";
+  PL[String.fromCharCode(243)] = "o";
+  PL[String.fromCharCode(347)] = "s";
+  PL[String.fromCharCode(378)] = "z";
+  PL[String.fromCharCode(380)] = "z";
+
+  function norm(value) {
+    var raw = String(value || "");
+    var out = "";
+    for (var i = 0; i < raw.length; i++) {
+      var code = raw.charCodeAt(i);
+      if (code === 10 || code === 13 || code === 9 || code === 32 || code === 160) {
+        if (out.length && out.charAt(out.length - 1) !== " ") out += " ";
+      } else {
+        out += raw.charAt(i);
+      }
+    }
+    return out.trim();
+  }
+
+  function plain(value) {
+    var text = norm(value).toLowerCase();
+    var out = "";
+    for (var i = 0; i < text.length; i++) {
+      var ch = text.charAt(i);
+      out += PL[ch] || ch;
+    }
+    return out;
+  }
+
+  function ensureStyle() {
+    if (document.getElementById("formatki-loc-style")) return;
+    var style = document.createElement("style");
+    style.id = "formatki-loc-style";
+    style.textContent = CSS;
+    (document.head || document.body || document.documentElement).appendChild(style);
+  }
+
+  function locationText(cell) {
+    var links = cell.querySelectorAll("a");
+    for (var i = 0; i < links.length; i++) {
+      var href = String(links[i].getAttribute("href") || "");
+      if (href.indexOf("/locations/") < 0) continue;
+      var text = norm(links[i].textContent);
+      if (text) return text;
+    }
+    return norm(cell.textContent);
+  }
+
+  function scan() {
+    if (!document.body) return;
+    ensureStyle();
+    var cells = document.querySelectorAll("td.field_name");
+    for (var i = 0; i < cells.length; i++) {
+      if (plain(cells[i].textContent) !== "ci current location") continue;
+      var value = cells[i].nextElementSibling;
+      if (!value || String(value.className || "").indexOf("field_content") < 0) {
+        var row = cells[i].parentElement;
+        value = row ? row.querySelector("td.field_content") : null;
+      }
+      if (!value) continue;
+      var ok = plain(locationText(value)) === OK_TEXT;
+      var has = String(value.className || "").indexOf("formatki-loc-blink") >= 0;
+      if (ok && has) value.classList.remove("formatki-loc-blink");
+      else if (!ok && !has) value.classList.add("formatki-loc-blink");
+    }
+  }
+
+  var timer = null;
+  function later() {
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(function () { timer = null; scan(); }, 120);
+  }
+
+  document.addEventListener("turbo:load", later);
+  document.addEventListener("turbo:render", later);
+  document.addEventListener("turbo:frame-load", later);
+  document.addEventListener("DOMContentLoaded", later);
+  scan();
+  setInterval(scan, 1000);
 })();
