@@ -31,21 +31,25 @@ function replaceFunction(name, code) {
   src = src.slice(0, span.start) + body + src.slice(span.end);
 }
 
-replaceFunction('plain', `function plain(value) {
-    var text = norm(value).toLowerCase();
-    var out = ' + JSON.stringify('') + ';
-    for (var i = 0; i < text.length; i++) {
-      var ch = text.charAt(i);
-      out += PL[ch] || ch;
-    }
-    while (out.length) {
-      var last = out.charAt(out.length - 1);
-      if (last >= ' + JSON.stringify('a') + ' && last <= ' + JSON.stringify('z') + ') break;
-      if (last >= ' + JSON.stringify('0') + ' && last <= ' + JSON.stringify('9') + ') break;
-      out = out.slice(0, out.length - 1);
-    }
-    return out;
-  }`);
+const plainBody = [
+  'function plain(value) {',
+  '    var text = norm(value).toLowerCase();',
+  '    var out = "";',
+  '    for (var i = 0; i < text.length; i++) {',
+  '      var ch = text.charAt(i);',
+  '      out += PL[ch] || ch;',
+  '    }',
+  '    while (out.length) {',
+  '      var last = out.charAt(out.length - 1);',
+  '      if (last >= "a" && last <= "z") break;',
+  '      if (last >= "0" && last <= "9") break;',
+  '      out = out.slice(0, out.length - 1);',
+  '    }',
+  '    return out;',
+  '  }'
+].join(LF);
+
+replaceFunction('plain', plainBody);
 
 const verAt = src.indexOf('@version');
 if (verAt < 0) throw new Error('brak @version');
@@ -56,6 +60,7 @@ src = src.slice(0, verAt) + verLine.replace('1.5.0', '1.5.1') + src.slice(verEnd
 
 if (src === original) throw new Error('brak zmian w pliku');
 if (src.indexOf('while (out.length)') < 0) throw new Error('brak obcinania interpunkcji');
+if (src.indexOf('JSON.stringify') >= 0) throw new Error('zostala konkatenacja');
 if (src.indexOf('1.5.1') < 0) throw new Error('brak nowej wersji');
 
 fs.writeFileSync(PATH, src);
