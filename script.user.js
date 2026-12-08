@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Exorigo UPOS – Formatki ekspertyz
 // @namespace    https://servicedeskv5.exorigo-upos.pl/expertise-templates
-// @version      1.5.1
+// @version      1.5.2
 // @description  Formatki ekspertyz dla modelu urządzenia
 // @match        https://servicedeskv5.exorigo-upos.pl/*
 // @run-at       document-idle
@@ -1484,10 +1484,11 @@
     boot();
   }
 })();
-/* ---- CI Current Location: pulsowanie gdy lokalizacja inna niz magazyn glowny ---- */
+/* ---- Return Location: pulsowanie tekstu gdy lokalizacja inna niz magazyn glowny ---- */
 (function () {
   var OK_TEXT = "magazyn glowny depozytowy gli";
-  var CSS = "@keyframes formatkiLocBlink {" + String.fromCharCode(10) + "  0% { background-color: transparent; color: inherit; }" + String.fromCharCode(10) + "  50% { background-color: #d40000; color: #ffffff; }" + String.fromCharCode(10) + "  100% { background-color: transparent; color: inherit; }" + String.fromCharCode(10) + "}" + String.fromCharCode(10) + ".formatki-loc-blink {" + String.fromCharCode(10) + "  animation: formatkiLocBlink 1s ease-in-out infinite !important;" + String.fromCharCode(10) + "  border-radius: 3px;" + String.fromCharCode(10) + "}";
+  var NL = String.fromCharCode(10);
+  var CSS = "@keyframes formatkiLocBlink {" + NL + "  0% { color: inherit; }" + NL + "  50% { color: #d40000; }" + NL + "  100% { color: inherit; }" + NL + "}" + NL + ".formatki-loc-blink, .formatki-loc-blink a {" + NL + "  animation: formatkiLocBlink 1s ease-in-out infinite !important;" + NL + "}";
 
   var PL = {};
   PL[String.fromCharCode(261)] = "a";
@@ -1554,7 +1555,7 @@
     ensureStyle();
     var cells = document.querySelectorAll("td.field_name");
     for (var i = 0; i < cells.length; i++) {
-      if (plain(cells[i].textContent) !== "ci current location") continue;
+      if (plain(cells[i].textContent) !== "return location") continue;
       var value = cells[i].nextElementSibling;
       if (!value || String(value.className || "").indexOf("field_content") < 0) {
         var row = cells[i].parentElement;
