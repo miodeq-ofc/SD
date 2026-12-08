@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Exorigo UPOS – Formatki ekspertyz
 // @namespace    https://servicedeskv5.exorigo-upos.pl/expertise-templates
-// @version      1.5.0
+// @version      1.5.1
 // @description  Formatki ekspertyz dla modelu urządzenia
 // @match        https://servicedeskv5.exorigo-upos.pl/*
 // @run-at       document-idle
@@ -1520,6 +1520,12 @@
     for (var i = 0; i < text.length; i++) {
       var ch = text.charAt(i);
       out += PL[ch] || ch;
+    }
+    while (out.length) {
+      var last = out.charAt(out.length - 1);
+      if (last >= "a" && last <= "z") break;
+      if (last >= "0" && last <= "9") break;
+      out = out.slice(0, out.length - 1);
     }
     return out;
   }
