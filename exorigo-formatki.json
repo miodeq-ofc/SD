@@ -58,23 +58,6 @@
             "workTimeMinutes": "0"
           },
           "name": "Sprawny"
-        },
-        {
-          "actions": [],
-          "fields": {
-            "accepted": "",
-            "cause": "test",
-            "inExternalService": false,
-            "inExternalServiceText": "",
-            "mechanicalDamage": false,
-            "shipmentJustificationId": "2",
-            "shipmentJustificationLabel": "Justified dispatch",
-            "warranty": "",
-            "warrantyJustification": "",
-            "workTimeHours": "0",
-            "workTimeMinutes": "0"
-          },
-          "name": "test"
         }
       ]
     },
