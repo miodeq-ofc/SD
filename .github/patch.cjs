@@ -7,100 +7,101 @@ let src = fs.readFileSync(PATH, 'utf8');
 const eol = src.indexOf(CR + LF) >= 0 ? CR + LF : LF;
 const before = src.length;
 
-const block = [
-  '',
-  '/* ---- CI Current Location: pulsowanie gdy lokalizacja inna niz magazyn glowny ---- */',
-  '(function () {',
-  '  var OK_TEXT = \'magazyn glowny depozytowy gli\';',
-  '  var CSS = [',
-  '    '@keyframes formatkiLocBlink {',
-  '      0% { background-color: transparent; color: inherit; }',
-  '      50% { background-color: #d40000; color: #ffffff; }',
-  '      100% { background-color: transparent; color: inherit; }',
-  '    }',
-  '    '.formatki-loc-blink' {',
-  '      animation: formatkiLocBlink 1s ease-in-out infinite !important;',
-  '      border-radius: 3px;',
-  '    }',
-  '  ].join(String.fromCharCode(10));',
-  '',
-  '  function norm(value) {',
-  '    var raw = String(value || \'\');',
-  '    var out = \'\';',
-  '    for (var i = 0; i < raw.length; i++) {',
-  '      var code = raw.charCodeAt(i);',
-  '      if (code === 10 || code === 13 || code === 9 || code === 32 || code === 160) {',
-  '        if (out.length && out.charAt(out.length - 1) !== \' \') out += \' \';',
-  '      } else {',
-  '        out += raw.charAt(i);',
-  '      }',
-  '    }',
-  '    return out.trim();',
-  '  }',
-  '',
-  '  function plain(value) {',
-  '    var text = norm(value).toLowerCase();',
-  '    var out = \'\';',
-  '    for (var i = 0; i < text.length; i++) {',
-  '      var ch = text.charAt(i);',
-  '      var map = { \'ą\': \'a\', \'ć\': \'c\', \'ę\': \'e\', \'ł\': \'l\', \'ń\': \'n\', \'ó\': \'o\', \'ś\': \'s\', \'ź\': \'z\', \'ż\': \'z\' };',
-  '      out += map[ch] || ch;',
-  '    }',
-  '    return out;',
-  '  }',
-  '',
-  '  function ensureStyle() {',
-  '    if (document.getElementById(\'formatki-loc-style\')) return;',
-  '    var style = document.createElement(\'style\');',
-  '    style.id = \'formatki-loc-style\';',
-  '    style.textContent = CSS;',
-  '    (document.head || document.body || document.documentElement).appendChild(style);',
-  '  }',
-  '',
-  '  function locationText(cell) {',
-  '    var links = cell.querySelectorAll(\'a\');',
-  '    for (var i = 0; i < links.length; i++) {',
-  '      var href = String(links[i].getAttribute(\'href\') || \'\');',
-  '      if (href.indexOf(\'/locations/\') < 0) continue;',
-  '      var text = norm(links[i].textContent);',
-  '      if (text) return text;',
-  '    }',
-  '    return norm(cell.textContent);',
-  '  }',
-  '',
-  '  function scan() {',
-  '    if (!document.body) return;',
-  '    ensureStyle();',
-  '    var cells = document.querySelectorAll(\'td.field_name\');',
-  '    for (var i = 0; i < cells.length; i++) {',
-  '      if (plain(cells[i].textContent) !== \'ci current location\') continue;',
-  '      var value = cells[i].nextElementSibling;',
-  '      if (!value || String(value.className || \'\').indexOf(\'field_content\') < 0) {',
-  '        var row = cells[i].parentElement;',
-  '        value = row ? row.querySelector(\'td.field_content\') : null;',
-  '      }',
-  '      if (!value) continue;',
-  '      var ok = plain(locationText(value)) === OK_TEXT;',
-  '      var has = String(value.className || \'\').indexOf(\'formatki-loc-blink\') >= 0;',
-  '      if (ok && has) value.classList.remove(\'formatki-loc-blink\');',
-  '      else if (!ok && !has) value.classList.add(\'formatki-loc-blink\');',
-  '    }',
-  '  }',
-  '',
-  '  var timer = null;',
-  '  function later() {',
-  '    if (timer) clearTimeout(timer);',
-  '    timer = setTimeout(function () { timer = null; scan(); }, 120);',
-  '  }',
-  '',
-  '  document.addEventListener(\'turbo:load\', later);',
-  '  document.addEventListener(\'turbo:render\', later);',
-  '  document.addEventListener(\'turbo:frame-load\', later);',
-  '  document.addEventListener(\'DOMContentLoaded\', later);',
-  '  scan();',
-  '  setInterval(scan, 1000);',
-  '})();'
-].join(String.fromCharCode(10));
+const L = [];
+L.push('');
+L.push('/* ---- CI Current Location: pulsowanie gdy lokalizacja inna niz magazyn glowny ---- */');
+L.push('(function () {');
+L.push('  var OK_TEXT = ' + JSON.stringify('magazyn glowny depozytowy gli') + ';');
+L.push('  var CSS = [');
+L.push('    ' + JSON.stringify('@keyframes formatkiLocBlink {'));
+L.push('    ' + JSON.stringify('  0% { background-color: transparent; color: inherit; }'));
+L.push('    ' + JSON.stringify('  50% { background-color: #d40000; color: #ffffff; }'));
+L.push('    ' + JSON.stringify('  100% { background-color: transparent; color: inherit; }'));
+L.push('    ' + JSON.stringify('}'));
+L.push('    ' + JSON.stringify('.formatki-loc-blink {'));
+L.push('    ' + JSON.stringify('  animation: formatkiLocBlink 1s ease-in-out infinite !important;'));
+L.push('    ' + JSON.stringify('  border-radius: 3px;'));
+L.push('    ' + JSON.stringify('}'));
+L.push('  ].join(String.fromCharCode(10));');
+L.push('');
+L.push('  function norm(value) {');
+L.push('    var raw = String(value || ' + JSON.stringify('') + ');');
+L.push('    var out = ' + JSON.stringify('') + ';');
+L.push('    for (var i = 0; i < raw.length; i++) {');
+L.push('      var code = raw.charCodeAt(i);');
+L.push('      if (code === 10 || code === 13 || code === 9 || code === 32 || code === 160) {');
+L.push('        if (out.length && out.charAt(out.length - 1) !== ' + JSON.stringify(' ') + ') out += ' + JSON.stringify(' ') + ';');
+L.push('      } else {');
+L.push('        out += raw.charAt(i);');
+L.push('      }');
+L.push('    }');
+L.push('    return out.trim();');
+L.push('  }');
+L.push('');
+L.push('  function plain(value) {');
+L.push('    var text = norm(value).toLowerCase();');
+L.push('    var out = ' + JSON.stringify('') + ';');
+L.push('    for (var i = 0; i < text.length; i++) {');
+L.push('      var ch = text.charAt(i);');
+L.push('      var map = { ' + JSON.stringify(String.fromCharCode(261)) + ': ' + JSON.stringify('a') + ', ' + JSON.stringify(String.fromCharCode(263)) + ': ' + JSON.stringify('c') + ', ' + JSON.stringify(String.fromCharCode(281)) + ': ' + JSON.stringify('e') + ', ' + JSON.stringify(String.fromCharCode(322)) + ': ' + JSON.stringify('l') + ', ' + JSON.stringify(String.fromCharCode(324)) + ': ' + JSON.stringify('n') + ', ' + JSON.stringify(String.fromCharCode(243)) + ': ' + JSON.stringify('o') + ', ' + JSON.stringify(String.fromCharCode(347)) + ': ' + JSON.stringify('s') + ', ' + JSON.stringify(String.fromCharCode(378)) + ': ' + JSON.stringify('z') + ', ' + JSON.stringify(String.fromCharCode(380)) + ': ' + JSON.stringify('z') + ' };');
+L.push('      out += map[ch] || ch;');
+L.push('    }');
+L.push('    return out;');
+L.push('  }');
+L.push('');
+L.push('  function ensureStyle() {');
+L.push('    if (document.getElementById(' + JSON.stringify('formatki-loc-style') + ')) return;');
+L.push('    var style = document.createElement(' + JSON.stringify('style') + ');');
+L.push('    style.id = ' + JSON.stringify('formatki-loc-style') + ';');
+L.push('    style.textContent = CSS;');
+L.push('    (document.head || document.body || document.documentElement).appendChild(style);');
+L.push('  }');
+L.push('');
+L.push('  function locationText(cell) {');
+L.push('    var links = cell.querySelectorAll(' + JSON.stringify('a') + ');');
+L.push('    for (var i = 0; i < links.length; i++) {');
+L.push('      var href = String(links[i].getAttribute(' + JSON.stringify('href') + ') || ' + JSON.stringify('') + ');');
+L.push('      if (href.indexOf(' + JSON.stringify('/locations/') + ') < 0) continue;');
+L.push('      var text = norm(links[i].textContent);');
+L.push('      if (text) return text;');
+L.push('    }');
+L.push('    return norm(cell.textContent);');
+L.push('  }');
+L.push('');
+L.push('  function scan() {');
+L.push('    if (!document.body) return;');
+L.push('    ensureStyle();');
+L.push('    var cells = document.querySelectorAll(' + JSON.stringify('td.field_name') + ');');
+L.push('    for (var i = 0; i < cells.length; i++) {');
+L.push('      if (plain(cells[i].textContent) !== ' + JSON.stringify('ci current location') + ') continue;');
+L.push('      var value = cells[i].nextElementSibling;');
+L.push('      if (!value || String(value.className || ' + JSON.stringify('') + ').indexOf(' + JSON.stringify('field_content') + ') < 0) {');
+L.push('        var row = cells[i].parentElement;');
+L.push('        value = row ? row.querySelector(' + JSON.stringify('td.field_content') + ') : null;');
+L.push('      }');
+L.push('      if (!value) continue;');
+L.push('      var ok = plain(locationText(value)) === OK_TEXT;');
+L.push('      var has = String(value.className || ' + JSON.stringify('') + ').indexOf(' + JSON.stringify('formatki-loc-blink') + ') >= 0;');
+L.push('      if (ok && has) value.classList.remove(' + JSON.stringify('formatki-loc-blink') + ');');
+L.push('      else if (!ok && !has) value.classList.add(' + JSON.stringify('formatki-loc-blink') + ');');
+L.push('    }');
+L.push('  }');
+L.push('');
+L.push('  var timer = null;');
+L.push('  function later() {');
+L.push('    if (timer) clearTimeout(timer);');
+L.push('    timer = setTimeout(function () { timer = null; scan(); }, 120);');
+L.push('  }');
+L.push('');
+L.push('  document.addEventListener(' + JSON.stringify('turbo:load') + ', later);');
+L.push('  document.addEventListener(' + JSON.stringify('turbo:render') + ', later);');
+L.push('  document.addEventListener(' + JSON.stringify('turbo:frame-load') + ', later);');
+L.push('  document.addEventListener(' + JSON.stringify('DOMContentLoaded') + ', later);');
+L.push('  scan();');
+L.push('  setInterval(scan, 1000);');
+L.push('})();');
+
+const block = L.join(LF);
 
 src = src.split(CR + LF).join(LF);
 src = src.replace(/\s+$/, '');
