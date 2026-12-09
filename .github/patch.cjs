@@ -113,36 +113,51 @@ const BLOCK = [
   ""
 ].join(NL);
 
-let src = fs.readFileSync(PATH, 'utf8');
-if (src.indexOf('zss-eu-table') !== -1) throw new Error('premia code already present');
+function keyOf(line) {
+  const t = line.trim();
+  if (t.indexOf('//') !== 0) return '';
+  const at = t.indexOf('@');
+  if (at === -1) return '';
+  let j = at + 1;
+  while (j < t.length) {
+    const c = t.charAt(j);
+    const litera = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z');
+    if (!litera) break;
+    j++;
+  }
+  return t.slice(at, j);
+}
+
+const src = fs.readFileSync(PATH, 'utf8');
 if (src.indexOf('procentZTekstu') !== -1) throw new Error('helper already present');
 
 const lines = src.split(NL);
-let nameIdx = -1;
-let verIdx = -1;
 let endIdx = -1;
 for (let i = 0; i < lines.length; i++) {
-  const t = lines[i].trim();
-  if (t.indexOf('==/UserScript==') !== -1) { endIdx = i; break; }
-  if (t.indexOf('// @') !== 0) continue;
-  const rest = t.slice(4);
-  const sp = rest.indexOf(' ');
-  const key = sp === -1 ? rest : rest.slice(0, sp);
+  if (lines[i].indexOf('==/UserScript==') !== -1) { endIdx = i; break; }
+}
+if (endIdx === -1) throw new Error('header end not found');
+
+console.log('HEADER ' + JSON.stringify(lines.slice(0, endIdx + 1)));
+
+let nameIdx = -1;
+let verIdx = -1;
+for (let i = 0; i <= endIdx; i++) {
+  const key = keyOf(lines[i]);
   if (key === '@name') nameIdx = i;
   if (key === '@version') verIdx = i;
 }
-if (endIdx === -1) throw new Error('header end not found');
 if (nameIdx === -1) throw new Error('name key not found');
 if (verIdx === -1) throw new Error('version key not found');
 
-function padded(key, value) {
-  let base = '// ' + key;
-  while (base.length < 17) base = base + ' ';
-  return base + value;
+function setValue(index, key, value) {
+  const line = lines[index];
+  const prefix = line.slice(0, line.indexOf(key) + key.length);
+  lines[index] = prefix + '  ' + value;
 }
 
-lines[nameIdx] = padded('@name', NAME);
-lines[verIdx] = padded('@version', VERSION);
+setValue(nameIdx, '@name', NAME);
+setValue(verIdx, '@version', VERSION);
 lines[endIdx] = lines[endIdx] + NL + NL + BLOCK;
 
 const out = lines.join(NL);
