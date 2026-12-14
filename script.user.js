@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name  Exorigo UPOS - SD
 // @namespace    https://servicedeskv5.exorigo-upos.pl/expertise-templates
-// @version  1.7.1
+// @version  1.7.2
 // @description  Formatki ekspertyz dla modelu urządzenia
 // @match        https://servicedeskv5.exorigo-upos.pl/*
 // @run-at       document-idle
@@ -143,7 +143,8 @@
             '#eo-dzis-stopka{margin-top:11px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;',
             'border-top:1px dashed #d3e0ec;padding-top:9px;}',
             '#eo-dzis-procent{font-size:23px;font-weight:700;line-height:1;}',
-            '#eo-srednia{margin:10px 0 0;font-size:12px;color:#63768a;}',
+            '#eo-srednia{margin:0 0 10px;padding:6px 10px;border:1px solid #d8e2ec;border-radius:8px;',
+            'background:#f7fafd;font-size:12px;color:#63768a;}',
             '#eo-srednia b{font-size:13px;color:#12293f;}'
         ].join('');
         (document.head || document.documentElement).appendChild(styl);
@@ -171,7 +172,7 @@
         if (!karta) {
             karta = document.createElement('div');
             karta.id = 'eo-dzis';
-            kontener.parentNode.insertBefore(karta, kontener);
+            kontener.parentNode.insertBefore(karta, document.getElementById('eo-srednia') || kontener);
         }
         karta.dataset.podpis = podpis;
         while (karta.firstChild) karta.removeChild(karta.firstChild);
@@ -305,7 +306,8 @@
         if (!div) {
             div = document.createElement('div');
             div.id = 'eo-srednia';
-            kontener.parentNode.insertBefore(div, kontener.nextSibling);
+            var kartaEl = document.getElementById('eo-dzis');
+            kontener.parentNode.insertBefore(div, kartaEl ? kartaEl.nextSibling : kontener);
         }
         var podpis = procenty.join(',');
         if (div.dataset.podpis === podpis) return;
