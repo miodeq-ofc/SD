@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name  Exorigo UPOS - SD
 // @namespace    https://servicedeskv5.exorigo-upos.pl/expertise-templates
-// @version  1.6.0
+// @version  1.7.0
 // @description  Formatki ekspertyz dla modelu urządzenia
 // @match        https://servicedeskv5.exorigo-upos.pl/*
 // @run-at       document-idle
@@ -87,6 +87,224 @@
         }
     }
 
+    var MINUT_DZIEN = 8 * 60;
+
+    function czasNaMinuty(tekst) {
+        var m = /(\d{1,2}):(\d{2})(?::(\d{2}))?/.exec(tekst || '');
+        if (!m) return null;
+        return parseInt(m[1], 10) * 60 + parseInt(m[2], 10) + (m[3] ? parseInt(m[3], 10) / 60 : 0);
+    }
+
+    function progDla(procent) {
+        for (var i = 0; i < PROGI.length; i++) {
+            if (procent >= PROGI[i].min) return PROGI[i];
+        }
+        return PROGI[PROGI.length - 1];
+    }
+
+    function indeksKolumny(tabela, szukane) {
+        var naglowki = tabela.querySelectorAll('thead th');
+        for (var i = 0; i < naglowki.length; i++) {
+            if ((naglowki[i].textContent || '').indexOf(szukane) !== -1) return i;
+        }
+        return -1;
+    }
+
+    function dwa(n) {
+        return n < 10 ? '0' + n : String(n);
+    }
+
+    function dzisIso() {
+        var d = new Date();
+        return d.getFullYear() + '-' + dwa(d.getMonth() + 1) + '-' + dwa(d.getDate());
+    }
+
+    function czesci(tekst) {
+        return (tekst || '').split('/').map(function (x) { return x.trim(); });
+    }
+
+    function wstawStylDni() {
+        if (document.getElementById('eo-dzis-style')) return;
+        var styl = document.createElement('style');
+        styl.id = 'eo-dzis-style';
+        styl.textContent = [
+            '#eo-dzis{margin:0 0 14px;padding:14px 16px;border:1px solid #d8e2ec;border-radius:12px;',
+            'background:linear-gradient(180deg,#f7fafd,#eef4fa);box-shadow:0 1px 3px rgba(16,35,58,.1);',
+            'font-family:inherit;color:#12293f;}',
+            '#eo-dzis-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px;}',
+            '#eo-dzis-title{font-size:15px;font-weight:700;}',
+            '#eo-dzis-date{font-size:12px;color:#63768a;}',
+            '#eo-dzis-grid{display:flex;flex-wrap:wrap;gap:8px;}',
+            '#eo-dzis-grid > div{flex:1 1 130px;background:#fff;border:1px solid #e2eaf2;border-radius:9px;padding:8px 10px;}',
+            '#eo-dzis-grid span{display:block;}',
+            '.eo-dzis-etykieta{font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:#75879a;margin-bottom:2px;}',
+            '.eo-dzis-wartosc{font-size:15px;font-weight:600;}',
+            '.eo-dzis-maly{font-size:12px;color:#63768a;}',
+            '#eo-dzis-stopka{margin-top:11px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;',
+            'border-top:1px dashed #d3e0ec;padding-top:9px;}',
+            '#eo-dzis-procent{font-size:23px;font-weight:700;line-height:1;}',
+            '.eo-dzis-premia{display:inline-flex;align-items:center;color:#fff;font-size:11px;font-weight:700;',
+            'padding:2px 8px;border-radius:10px;margin-left:5px;vertical-align:middle;white-space:nowrap;}'
+        ].join('');
+        (document.head || document.documentElement).appendChild(styl);
+    }
+
+    function kafel(etykieta, wartosc, maly) {
+        var box = document.createElement('div');
+        var e = document.createElement('span');
+        e.className = 'eo-dzis-etykieta';
+        e.textContent = etykieta;
+        var w = document.createElement('span');
+        w.className = 'eo-dzis-wartosc';
+        w.textContent = wartosc;
+        box.appendChild(e);
+        box.appendChild(w);
+        if (maly) {
+            var m = document.createElement('span');
+            m.className = 'eo-dzis-maly';
+            m.textContent = maly;
+            box.appendChild(m);
+        }
+        return box;
+    }
+
+    function rysujKarte(wiersz, kol, dzis) {
+        var kontener = document.getElementById('index_table_container');
+        if (!kontener || !kontener.parentNode) return;
+        var podpis = dzis + '|' + (wiersz ? (wiersz.textContent || '') : '');
+        var karta = document.getElementById('eo-dzis');
+        if (karta && karta.dataset.podpis === podpis) return;
+        if (!karta) {
+            karta = document.createElement('div');
+            karta.id = 'eo-dzis';
+            kontener.parentNode.insertBefore(karta, kontener);
+        }
+        karta.dataset.podpis = podpis;
+        while (karta.firstChild) karta.removeChild(karta.firstChild);
+
+        var naglowek = document.createElement('div');
+        naglowek.id = 'eo-dzis-head';
+        var tytul = document.createElement('span');
+        tytul.id = 'eo-dzis-title';
+        tytul.textContent = 'Efektywność dziś';
+        var data = document.createElement('span');
+        data.id = 'eo-dzis-date';
+        var d = new Date();
+        data.textContent = dwa(d.getDate()) + '.' + dwa(d.getMonth() + 1) + '.' + d.getFullYear();
+        naglowek.appendChild(tytul);
+        naglowek.appendChild(data);
+        karta.appendChild(naglowek);
+
+        if (!wiersz) {
+            var brak = document.createElement('div');
+            brak.className = 'eo-dzis-maly';
+            brak.textContent = 'Brak wpisów na dziś.';
+            karta.appendChild(brak);
+            return;
+        }
+
+        var komorki = wiersz.querySelectorAll(':scope > td');
+        var odczyt = function (klucz) {
+            var i = kol[klucz];
+            if (i < 0 || !komorki[i]) return '';
+            if (komorki[i].dataset && komorki[i].dataset.eoDni) return komorki[i].dataset.eoDni;
+            return (komorki[i].textContent || '').trim();
+        };
+        var czasLubPusto = function (lista) {
+            return lista[1] && lista[1] !== '00:00:00' ? lista[1] : '';
+        };
+
+        var normatyw = odczyt('norma') || '00:00:00';
+        var minuty = czasNaMinuty(normatyw) || 0;
+        var procent = Math.round(minuty / MINUT_DZIEN * 100);
+        var prog = progDla(procent);
+        var rr = czesci(odczyt('rr'));
+        var ci = czesci(odczyt('ci'));
+        var zadania = czesci(odczyt('task'));
+
+        var siatka = document.createElement('div');
+        siatka.id = 'eo-dzis-grid';
+        siatka.appendChild(kafel('Normatyw', normatyw, procent + '% efektywności'));
+        siatka.appendChild(kafel('RR', rr[0] || '0', czasLubPusto(rr)));
+        siatka.appendChild(kafel('CI', ci[0] || '0', czasLubPusto(ci)));
+        siatka.appendChild(kafel('Zadania', zadania[0] || '0', 'przyjęte ' + (zadania[1] || '0')));
+        karta.appendChild(siatka);
+
+        var stopka = document.createElement('div');
+        stopka.id = 'eo-dzis-stopka';
+        var duzy = document.createElement('span');
+        duzy.id = 'eo-dzis-procent';
+        duzy.style.color = prog.color;
+        duzy.textContent = procent + '%';
+        var etykieta = document.createElement('span');
+        etykieta.className = 'eo-dzis-maly';
+        etykieta.textContent = 'efektywność dnia';
+        var chip = document.createElement('span');
+        chip.className = 'eo-dzis-premia';
+        chip.style.background = prog.color;
+        chip.textContent = 'premia ' + prog.premia + '%';
+        stopka.appendChild(duzy);
+        stopka.appendChild(etykieta);
+        stopka.appendChild(chip);
+        karta.appendChild(stopka);
+    }
+
+    function malujDni() {
+        if (location.pathname.indexOf('index_per_user') === -1) return;
+        var tabela = document.querySelector('#index_table_container table');
+        if (!tabela) return;
+        var kolNorma = indeksKolumny(tabela, 'Normative');
+        if (kolNorma === -1) kolNorma = indeksKolumny(tabela, 'Normatyw');
+        if (kolNorma === -1) return;
+        var kol = {
+            rr: indeksKolumny(tabela, 'RR'),
+            ci: indeksKolumny(tabela, 'CI'),
+            task: indeksKolumny(tabela, 'Task'),
+            norma: kolNorma
+        };
+        wstawStylDni();
+
+        var dzis = dzisIso();
+        var wiersze = tabela.querySelectorAll('tbody tr');
+        var wierszDzis = null;
+        for (var r = 0; r < wiersze.length; r++) {
+            var komorka = wiersze[r].querySelectorAll(':scope > td')[kolNorma];
+            if (!komorka) continue;
+            if (!komorka.dataset.eoDni) komorka.dataset.eoDni = (komorka.textContent || '').trim();
+            var tekst = komorka.dataset.eoDni;
+            var komorkaDaty = wiersze[r].querySelector('td');
+            if (komorkaDaty && (komorkaDaty.textContent || '').trim() === dzis) wierszDzis = wiersze[r];
+            if (tekst.indexOf('%') !== -1) continue;
+            var minuty = czasNaMinuty(tekst);
+            if (minuty === null || minuty < 1) continue;
+            var procent = Math.round(minuty / MINUT_DZIEN * 100);
+            var prog = progDla(procent);
+            var wynik = tekst + '|' + procent + '|' + prog.premia + '|' + prog.color;
+            if (komorka.dataset.eoDniWynik === wynik) continue;
+            komorka.dataset.eoDniWynik = wynik;
+            while (komorka.firstChild) komorka.removeChild(komorka.firstChild);
+            var czas = document.createElement('span');
+            czas.textContent = tekst;
+            czas.style.color = prog.color;
+            czas.style.fontWeight = '500';
+            var proc = document.createElement('span');
+            proc.textContent = ' ' + procent + '%';
+            proc.style.color = prog.color;
+            proc.style.fontWeight = '700';
+            proc.style.fontSize = '1.12em';
+            var premia = document.createElement('span');
+            premia.className = 'eo-dzis-premia';
+            premia.title = 'Premia';
+            premia.style.background = prog.color;
+            premia.textContent = prog.premia + '%';
+            komorka.appendChild(czas);
+            komorka.appendChild(proc);
+            komorka.appendChild(premia);
+        }
+
+        rysujKarte(wierszDzis, kol, dzis);
+    }
+
     function czyModalComponents(modal) {
         var tekst = modal.textContent || '';
         return modal.classList.contains('modal') &&
@@ -114,10 +332,11 @@
 
     blokujComponents();
     aktualizuj();
-    document.addEventListener('turbo:load', function () { blokujComponents(); aktualizuj(); });
-    document.addEventListener('turbo:render', function () { aktualizuj(); });
-    document.addEventListener('turbo:frame-load', function () { aktualizuj(); });
-    setInterval(aktualizuj, 1000);
+    malujDni();
+    document.addEventListener('turbo:load', function () { blokujComponents(); aktualizuj(); malujDni(); });
+    document.addEventListener('turbo:render', function () { aktualizuj(); malujDni(); });
+    document.addEventListener('turbo:frame-load', function () { aktualizuj(); malujDni(); });
+    setInterval(function () { aktualizuj(); malujDni(); }, 1000);
 })();
 
 
