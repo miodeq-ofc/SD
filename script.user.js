@@ -1,6 +1,5 @@
 // ==UserScript==
 // @name  Exorigo UPOS - SD
-// @namespace    https://servicedeskv5.exorigo-upos.pl/expertise-templates
 // @version  1.8.0
 // @description  Formatki ekspertyz dla modelu urządzenia
 // @match        https://servicedeskv5.exorigo-upos.pl/*
