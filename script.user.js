@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name  Exorigo UPOS - SD
 // @namespace    https://servicedeskv5.exorigo-upos.pl/expertise-templates
-// @version  1.7.0
+// @version  1.7.1
 // @description  Formatki ekspertyz dla modelu urządzenia
 // @match        https://servicedeskv5.exorigo-upos.pl/*
 // @run-at       document-idle
@@ -143,13 +143,13 @@
             '#eo-dzis-stopka{margin-top:11px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;',
             'border-top:1px dashed #d3e0ec;padding-top:9px;}',
             '#eo-dzis-procent{font-size:23px;font-weight:700;line-height:1;}',
-            '.eo-dzis-premia{display:inline-flex;align-items:center;color:#fff;font-size:11px;font-weight:700;',
-            'padding:2px 8px;border-radius:10px;margin-left:5px;vertical-align:middle;white-space:nowrap;}'
+            '#eo-srednia{margin:10px 0 0;font-size:12px;color:#63768a;}',
+            '#eo-srednia b{font-size:13px;color:#12293f;}'
         ].join('');
         (document.head || document.documentElement).appendChild(styl);
     }
 
-    function kafel(etykieta, wartosc, maly) {
+    function kafel(etykieta, wartosc) {
         var box = document.createElement('div');
         var e = document.createElement('span');
         e.className = 'eo-dzis-etykieta';
@@ -159,12 +159,6 @@
         w.textContent = wartosc;
         box.appendChild(e);
         box.appendChild(w);
-        if (maly) {
-            var m = document.createElement('span');
-            m.className = 'eo-dzis-maly';
-            m.textContent = maly;
-            box.appendChild(m);
-        }
         return box;
     }
 
@@ -224,10 +218,17 @@
 
         var siatka = document.createElement('div');
         siatka.id = 'eo-dzis-grid';
-        siatka.appendChild(kafel('Normatyw', normatyw, procent + '% efektywności'));
-        siatka.appendChild(kafel('RR', rr[0] || '0', czasLubPusto(rr)));
-        siatka.appendChild(kafel('CI', ci[0] || '0', czasLubPusto(ci)));
-        siatka.appendChild(kafel('Zadania', zadania[0] || '0', 'przyjęte ' + (zadania[1] || '0')));
+        var maWartosc = function (lista) {
+            for (var i = 0; i < lista.length; i++) {
+                if (parseInt(lista[i] || '0', 10) > 0) return true;
+                if (lista[i] && lista[i] !== '00:00:00' && lista[i].indexOf(':') !== -1) return true;
+            }
+            return false;
+        };
+        siatka.appendChild(kafel('Normatyw', normatyw));
+        if (maWartosc(rr)) siatka.appendChild(kafel('RR', rr[0] || '0'));
+        if (maWartosc(ci)) siatka.appendChild(kafel('CI', ci[0] || '0'));
+        if (maWartosc(zadania)) siatka.appendChild(kafel('Zadania', zadania[0] || '0'));
         karta.appendChild(siatka);
 
         var stopka = document.createElement('div');
@@ -239,13 +240,8 @@
         var etykieta = document.createElement('span');
         etykieta.className = 'eo-dzis-maly';
         etykieta.textContent = 'efektywność dnia';
-        var chip = document.createElement('span');
-        chip.className = 'eo-dzis-premia';
-        chip.style.background = prog.color;
-        chip.textContent = 'premia ' + prog.premia + '%';
         stopka.appendChild(duzy);
         stopka.appendChild(etykieta);
-        stopka.appendChild(chip);
         karta.appendChild(stopka);
     }
 
@@ -267,6 +263,7 @@
         var dzis = dzisIso();
         var wiersze = tabela.querySelectorAll('tbody tr');
         var wierszDzis = null;
+        var procenty = [];
         for (var r = 0; r < wiersze.length; r++) {
             var komorka = wiersze[r].querySelectorAll(':scope > td')[kolNorma];
             if (!komorka) continue;
@@ -278,8 +275,9 @@
             var minuty = czasNaMinuty(tekst);
             if (minuty === null || minuty < 1) continue;
             var procent = Math.round(minuty / MINUT_DZIEN * 100);
+            procenty.push(procent);
             var prog = progDla(procent);
-            var wynik = tekst + '|' + procent + '|' + prog.premia + '|' + prog.color;
+            var wynik = tekst + '|' + procent + '|' + prog.color;
             if (komorka.dataset.eoDniWynik === wynik) continue;
             komorka.dataset.eoDniWynik = wynik;
             while (komorka.firstChild) komorka.removeChild(komorka.firstChild);
@@ -292,17 +290,38 @@
             proc.style.color = prog.color;
             proc.style.fontWeight = '700';
             proc.style.fontSize = '1.12em';
-            var premia = document.createElement('span');
-            premia.className = 'eo-dzis-premia';
-            premia.title = 'Premia';
-            premia.style.background = prog.color;
-            premia.textContent = prog.premia + '%';
             komorka.appendChild(czas);
             komorka.appendChild(proc);
-            komorka.appendChild(premia);
         }
 
+        rysujSrednia(procenty);
         rysujKarte(wierszDzis, kol, dzis);
+    }
+
+    function rysujSrednia(procenty) {
+        var kontener = document.getElementById('index_table_container');
+        if (!kontener || !kontener.parentNode) return;
+        var div = document.getElementById('eo-srednia');
+        if (!div) {
+            div = document.createElement('div');
+            div.id = 'eo-srednia';
+            kontener.parentNode.insertBefore(div, kontener.nextSibling);
+        }
+        var podpis = procenty.join(',');
+        if (div.dataset.podpis === podpis) return;
+        div.dataset.podpis = podpis;
+        while (div.firstChild) div.removeChild(div.firstChild);
+        if (!procenty.length) return;
+        var suma = 0;
+        for (var i = 0; i < procenty.length; i++) suma += procenty[i];
+        var srednia = Math.round(suma / procenty.length);
+        var mocny = document.createElement('b');
+        mocny.textContent = srednia + '%';
+        div.appendChild(document.createTextNode('Średnia z ' + procenty.length + ' dni: '));
+        div.appendChild(mocny);
+        var nota = document.createElement('span');
+        nota.textContent = ' (nie liczy urlopów i nieobecności planowanych, np. L4)';
+        div.appendChild(nota);
     }
 
     function czyModalComponents(modal) {
