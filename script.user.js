@@ -1,9 +1,10 @@
 // ==UserScript==
 // @name  Exorigo UPOS - SD
 // @namespace    https://servicedeskv5.exorigo-upos.pl/expertise-templates
-// @version  1.7.3
+// @version  1.8.0
 // @description  Formatki ekspertyz dla modelu urządzenia
 // @match        https://servicedeskv5.exorigo-upos.pl/*
+// @match        https://servicedesk.exorigo-upos.pl/*
 // @run-at       document-idle
 // @grant        GM_getValue
 // @grant        GM_setValue
@@ -14,8 +15,54 @@
 // @downloadURL  https://raw.githubusercontent.com/miodeq-ofc/SD/main/script.user.js
 // ==/UserScript==
 
+/* ---- Nawigacja: ukrywanie wybranych pozycji menu ---- */
+(function () {
+  'use strict';
+
+  // Pozycje menu do ukrycia. Aby przywrocic pozycje, zakomentuj jej linijke (dopisz // na poczatku).
+  var UKRYTE_POZYCJE = [
+    '/problems',            // Problems
+    '/service_catalogues',  // Service Catalogues
+    '/location_mids',       // MIDs
+    '/tids',                // TIDs
+    '/workgroups'           // Workgroups
+  ];
+
+  function czyUkryta(href) {
+    var sciezka = href;
+    try {
+      sciezka = new URL(href, location.href).pathname;
+    } catch (e) { }
+    sciezka = String(sciezka).replace(/\/+$/, '').toLowerCase();
+    for (var i = 0; i < UKRYTE_POZYCJE.length; i++) {
+      var poz = String(UKRYTE_POZYCJE[i] || '').replace(/\/+$/, '').toLowerCase();
+      if (!poz) continue;
+      if (sciezka === poz || sciezka.indexOf(poz + '/') === 0) return true;
+    }
+    return false;
+  }
+
+  function ukryj() {
+    var linki = document.querySelectorAll('#nav li a[href]');
+    for (var i = 0; i < linki.length; i++) {
+      if (!czyUkryta(linki[i].getAttribute('href'))) continue;
+      var li = linki[i].closest('li');
+      if (li && li.style.display !== 'none') li.style.display = 'none';
+    }
+  }
+
+  ukryj();
+  document.addEventListener('DOMContentLoaded', ukryj);
+  document.addEventListener('turbo:load', ukryj);
+  document.addEventListener('turbo:frame-load', ukryj);
+  setInterval(ukryj, 2000);
+})();
+
+/* ---- Efektywnosc: procenty dni, karta dzis, srednia ---- */
 (function () {
     'use strict';
+
+    if (location.hostname !== 'servicedeskv5.exorigo-upos.pl') return;
 
     var PROGI = [
         { min: 106, premia: 30, color: '#15803d' },
@@ -372,6 +419,8 @@
 
 (function () {
   'use strict';
+
+  if (location.hostname !== 'servicedeskv5.exorigo-upos.pl') return;
 
   const MAX_TEMPLATES = 5;
   const STORE_KEY = 'exorigo.expertise.templates.v1';
@@ -1842,6 +1891,7 @@
 })();
 /* ---- Return Location: pulsowanie tekstu gdy lokalizacja inna niz magazyn glowny ---- */
 (function () {
+  if (location.hostname !== 'servicedeskv5.exorigo-upos.pl') return;
   var OK_TEXT = "magazyn glowny depozytowy gli";
   var NL = String.fromCharCode(10);
   var CSS = "@keyframes formatkiLocBlink {" + NL + "  0% { color: inherit; }" + NL + "  50% { color: #d40000; }" + NL + "  100% { color: inherit; }" + NL + "}" + NL + ".formatki-loc-blink, .formatki-loc-blink a {" + NL + "  animation: formatkiLocBlink 1s ease-in-out infinite !important;" + NL + "}";
