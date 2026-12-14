@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name  Exorigo UPOS - SD
 // @namespace    https://servicedeskv5.exorigo-upos.pl/expertise-templates
-// @version  1.7.2
+// @version  1.7.3
 // @description  Formatki ekspertyz dla modelu urządzenia
 // @match        https://servicedeskv5.exorigo-upos.pl/*
 // @run-at       document-idle
@@ -145,7 +145,9 @@
             '#eo-dzis-procent{font-size:23px;font-weight:700;line-height:1;}',
             '#eo-srednia{margin:0 0 10px;padding:6px 10px;border:1px solid #d8e2ec;border-radius:8px;',
             'background:#f7fafd;font-size:12px;color:#63768a;}',
-            '#eo-srednia b{font-size:13px;color:#12293f;}'
+            '#eo-srednia b{font-size:13px;color:#12293f;}',
+            '.eo-srednia-premia{display:inline-flex;align-items:center;color:#fff;font-size:11px;font-weight:700;',
+            'padding:2px 8px;border-radius:10px;margin-left:6px;vertical-align:middle;white-space:nowrap;}'
         ].join('');
         (document.head || document.documentElement).appendChild(styl);
     }
@@ -321,6 +323,13 @@
         mocny.textContent = srednia + '%';
         div.appendChild(document.createTextNode('Średnia z ' + procenty.length + ' dni: '));
         div.appendChild(mocny);
+        var prog = progDla(srednia);
+        var chip = document.createElement('span');
+        chip.className = 'eo-srednia-premia';
+        chip.style.background = prog.color;
+        chip.title = 'Szacowana premia ze średniej';
+        chip.textContent = 'premia ' + prog.premia + '%';
+        div.appendChild(chip);
         var nota = document.createElement('span');
         nota.textContent = ' (nie liczy urlopów i nieobecności planowanych, np. L4)';
         div.appendChild(nota);
